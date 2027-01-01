@@ -1065,7 +1065,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       _remoteIdCtrl.clear();
     });
     _showNitToast('⚡ កំពុងភ្ជាប់ទៅ ID: $id...');
-    await connectMainDesktop(id.replaceAll(' ', ''), isFileTransfer: false);
+    await connectMainDesktop(
+      id.replaceAll(' ', ''),
+      isFileTransfer: false,
+      isViewCamera: false,
+      isTerminal: false,
+      isTcpTunneling: false,
+      isRDP: false,
+      forceRelay: false,
+      loginMethod: '',
+    );
   }
 
   @override
