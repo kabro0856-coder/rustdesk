@@ -6,7 +6,7 @@ import 'dart:math' as math;
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common.dart' hide Dialog;
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
@@ -1065,7 +1065,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       _remoteIdCtrl.clear();
     });
     _showNitToast('⚡ កំពុងភ្ជាប់ទៅ ID: $id...');
-    await connectMainDesktop(id.replaceAll(' ', ''));
+    await connectMainDesktop(id.replaceAll(' ', ''), isFileTransfer: false);
   }
 
   @override
