@@ -41,7 +41,22 @@ const Map<String, String> _kDownloadLinks = {
   'portable': 'https://github.com/kabro0856-coder/rustdesk/releases',
 };
 
-/// ================= FIREBASE FIRESTORE LICENSE API (dart:io, zero extra deps) =================
+/// ================= COLOR PRESETS (MATCHING Imgui_Ui.py) =================
+class _AccentPreset {
+  final String name;
+  final Color color;
+  const _AccentPreset(this.name, this.color);
+}
+
+const List<_AccentPreset> _kPresets = [
+  _AccentPreset('Blue', Color(0xFF1494FF)),
+  _AccentPreset('Red', Color(0xFFF02E47)),
+  _AccentPreset('Cyan', Color(0xFF0FD6F5)),
+  _AccentPreset('Purple', Color(0xFF9E47FF)),
+  _AccentPreset('Green', Color(0xFF29DB70)),
+];
+
+/// ================= FIREBASE FIRESTORE LICENSE API (dart:io) =================
 class _LicenseResult {
   final bool ok;
   final String message;
@@ -232,619 +247,71 @@ class _FirebaseLicenseApi {
       hwid: myHwid,
     );
   }
-
-  static Future<void> syncAccount({
-    required String key,
-    required String accountName,
-    required String accountPhone,
-    required String googleEmail,
-  }) async {
-    final k = key.trim();
-    if (k.isEmpty) return;
-    final url = _docUrl(k);
-    final patchUrl = '$url'
-        '?updateMask.fieldPaths=account_name'
-        '&updateMask.fieldPaths=account_phone'
-        '&updateMask.fieldPaths=google_email';
-    final payload = jsonEncode({
-      'fields': {
-        'account_name': {'stringValue': accountName.trim()},
-        'account_phone': {'stringValue': accountPhone.trim()},
-        'google_email': {'stringValue': googleEmail.trim()},
-      }
-    });
-    try {
-      final resp = await _send('PATCH', patchUrl, jsonBody: payload);
-      await resp.drain<void>();
-    } catch (_) {}
-  }
 }
 
-/// ================= THEMES & LED PRESETS =================
-class _NitTheme {
-  final String name;
-  final Color swatch;
-  final Color winA;
-  final Color winB;
-  final Color winC;
-  final Color card;
-  final Color cardAlt;
-  final Color input;
-  final Color border;
-  final Color navBg;
-  final Color navHover;
-  final Color navActiveA;
-  final Color accent;
-
-  const _NitTheme({
-    required this.name,
-    required this.swatch,
-    required this.winA,
-    required this.winB,
-    required this.winC,
-    required this.card,
-    required this.cardAlt,
-    required this.input,
-    required this.border,
-    required this.navBg,
-    required this.navHover,
-    required this.navActiveA,
-    required this.accent,
-  });
-}
-
-class _NitLedPreset {
-  final String name;
-  final Color accent;
-  final List<Color> colors;
-  final bool isRainbow;
-
-  const _NitLedPreset({
-    required this.name,
-    required this.accent,
-    required this.colors,
-    this.isRainbow = false,
-  });
-}
-
-const List<_NitTheme> _kThemes = [
-  _NitTheme(
-    name: 'NIT Pink Obsidian',
-    swatch: Color(0xFFFF3B9A),
-    winA: Color(0xFF0C0810),
-    winB: Color(0xFF150E1C),
-    winC: Color(0xFF09060D),
-    card: Color(0xFF130E19),
-    cardAlt: Color(0xFF181220),
-    input: Color(0xFF100C16),
-    border: Color(0xFF3C243A),
-    navBg: Color(0xFF1A1322),
-    navHover: Color(0xFF281C33),
-    navActiveA: Color(0xFFFF3B9A),
-    accent: Color(0xFFFF4FA3),
-  ),
-  _NitTheme(
-    name: 'Midnight Blue',
-    swatch: Color(0xFF38BDF8),
-    winA: Color(0xFF050B16),
-    winB: Color(0xFF0A1428),
-    winC: Color(0xFF040812),
-    card: Color(0xFF0D172B),
-    cardAlt: Color(0xFF121F38),
-    input: Color(0xFF091224),
-    border: Color(0xFF1E3A5F),
-    navBg: Color(0xFF101D35),
-    navHover: Color(0xFF192B4D),
-    navActiveA: Color(0xFF0EA5E9),
-    accent: Color(0xFF38BDF8),
-  ),
-  _NitTheme(
-    name: 'Sunset Gold',
-    swatch: Color(0xFFFACC15),
-    winA: Color(0xFF120C06),
-    winB: Color(0xFF1E1409),
-    winC: Color(0xFF0C0804),
-    card: Color(0xFF1A120A),
-    cardAlt: Color(0xFF23180D),
-    input: Color(0xFF140D07),
-    border: Color(0xFF4A3317),
-    navBg: Color(0xFF21170C),
-    navHover: Color(0xFF312212),
-    navActiveA: Color(0xFFF59E0B),
-    accent: Color(0xFFFACC15),
-  ),
-  _NitTheme(
-    name: 'Royal Purple',
-    swatch: Color(0xFFC084FC),
-    winA: Color(0xFF0B0714),
-    winB: Color(0xFF150D26),
-    winC: Color(0xFF08050E),
-    card: Color(0xFF130D21),
-    cardAlt: Color(0xFF1B122E),
-    input: Color(0xFF0E091A),
-    border: Color(0xFF3B245C),
-    navBg: Color(0xFF19112A),
-    navHover: Color(0xFF271A42),
-    navActiveA: Color(0xFF9333EA),
-    accent: Color(0xFFC084FC),
-  ),
-  _NitTheme(
-    name: 'Emerald Cyber',
-    swatch: Color(0xFF34D399),
-    winA: Color(0xFF04100C),
-    winB: Color(0xFF081D16),
-    winC: Color(0xFF030B08),
-    card: Color(0xFF0A1A14),
-    cardAlt: Color(0xFF0F251D),
-    input: Color(0xFF07130F),
-    border: Color(0xFF1B4B39),
-    navBg: Color(0xFF0D2119),
-    navHover: Color(0xFF143226),
-    navActiveA: Color(0xFF10B981),
-    accent: Color(0xFF34D399),
-  ),
-  _NitTheme(
-    name: 'Obsidian Dark',
-    swatch: Color(0xFF94A3B8),
-    winA: Color(0xFF09090B),
-    winB: Color(0xFF121216),
-    winC: Color(0xFF060608),
-    card: Color(0xFF111114),
-    cardAlt: Color(0xFF18181D),
-    input: Color(0xFF0C0C0F),
-    border: Color(0xFF2F2F38),
-    navBg: Color(0xFF15151A),
-    navHover: Color(0xFF222229),
-    navActiveA: Color(0xFF475569),
-    accent: Color(0xFFE2E8F0),
-  ),
-];
-
-const List<_NitLedPreset> _kLedPresets = [
-  _NitLedPreset(
-    name: 'NIT Pink Shimmer',
-    accent: Color(0xFFFF4FA3),
-    colors: [
-      Color(0xFF2E0D20),
-      Color(0xFFFF3B9A),
-      Color(0xFFFFFFFF),
-      Color(0xFFFF66B8),
-      Color(0xFF3A1028),
-      Color(0xFFFF3B9A),
-      Color(0xFF2E0D20),
-    ],
-  ),
-  _NitLedPreset(
-    name: 'Cyber Blue',
-    accent: Color(0xFF38BDF8),
-    colors: [
-      Color(0xFF06253A),
-      Color(0xFF0EA5E9),
-      Color(0xFFFFFFFF),
-      Color(0xFF38BDF8),
-      Color(0xFF082F49),
-      Color(0xFF0EA5E9),
-      Color(0xFF06253A),
-    ],
-  ),
-  _NitLedPreset(
-    name: 'Gold Yellow',
-    accent: Color(0xFFFACC15),
-    colors: [
-      Color(0xFF3B2804),
-      Color(0xFFF59E0B),
-      Color(0xFFFFFFFF),
-      Color(0xFFFACC15),
-      Color(0xFF452C05),
-      Color(0xFFF59E0B),
-      Color(0xFF3B2804),
-    ],
-  ),
-  _NitLedPreset(
-    name: 'Neon Purple',
-    accent: Color(0xFFC084FC),
-    colors: [
-      Color(0xFF260A42),
-      Color(0xFFA855F7),
-      Color(0xFFFFFFFF),
-      Color(0xFFC084FC),
-      Color(0xFF2E0C4E),
-      Color(0xFFA855F7),
-      Color(0xFF260A42),
-    ],
-  ),
-  _NitLedPreset(
-    name: 'Emerald Glow',
-    accent: Color(0xFF34D399),
-    colors: [
-      Color(0xFF042D1E),
-      Color(0xFF10B981),
-      Color(0xFFFFFFFF),
-      Color(0xFF34D399),
-      Color(0xFF053825),
-      Color(0xFF10B981),
-      Color(0xFF042D1E),
-    ],
-  ),
-  _NitLedPreset(
-    name: 'Rainbow RGB',
-    accent: Color(0xFFFF66B8),
-    isRainbow: true,
-    colors: [
-      Color(0xFFFF3B9A),
-      Color(0xFFFACC15),
-      Color(0xFF34D399),
-      Color(0xFF38BDF8),
-      Color(0xFFC084FC),
-      Color(0xFFFF3B9A),
-    ],
-  ),
-];
-
-/// ================= LED WIDGETS =================
-class _LedFrame extends StatelessWidget {
-  final Widget child;
+/// ================= WHITE SWEEP PAINTER (MATCHING _draw_white_sweeps) =================
+class _WhiteSweepPainter extends CustomPainter {
   final double phase;
-  final bool enabled;
-  final List<Color> colors;
-  final Color bgColor;
-  final Color staticBorder;
+  final Color accent;
   final double radius;
-  final double borderWidth;
-  final EdgeInsetsGeometry padding;
 
-  const _LedFrame({
-    required this.child,
+  _WhiteSweepPainter({
     required this.phase,
-    required this.enabled,
-    required this.colors,
-    required this.bgColor,
-    required this.staticBorder,
-    this.radius = 12,
-    this.borderWidth = 2.0,
-    this.padding = EdgeInsets.zero,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: enabled
-            ? SweepGradient(
-                transform: GradientRotation(phase * 2 * math.pi),
-                colors: colors,
-              )
-            : null,
-        border: enabled ? null : Border.all(color: staticBorder, width: 1.4),
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                  color: colors[1 % colors.length].withOpacity(0.24),
-                  blurRadius: 10,
-                ),
-              ]
-            : null,
-      ),
-      padding: EdgeInsets.all(enabled ? borderWidth : 0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(
-            math.max(0, radius - (enabled ? borderWidth : 0)),
-          ),
-        ),
-        padding: padding,
-        clipBehavior: Clip.antiAlias,
-        child: child,
-      ),
-    );
-  }
-}
-
-class _LedText extends StatelessWidget {
-  final String text;
-  final double phase;
-  final bool enabled;
-  final Color baseColor;
-  final List<Color> colors;
-  final bool isRainbow;
-  final double fontSize;
-  final FontWeight weight;
-  final TextAlign align;
-
-  const _LedText(
-    this.text, {
-    required this.phase,
-    required this.enabled,
-    required this.baseColor,
-    required this.colors,
-    this.isRainbow = false,
-    this.fontSize = 13,
-    this.weight = FontWeight.bold,
-    this.align = TextAlign.start,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: fontSize,
-      fontWeight: weight,
-      color: enabled ? Colors.white : baseColor,
-    );
-    if (!enabled) {
-      return Text(text, style: style, textAlign: align);
-    }
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) {
-        final w = bounds.width <= 0 ? 120.0 : bounds.width;
-        final shift = (phase * 2.0 - 0.5) * w;
-        if (isRainbow) {
-          return LinearGradient(
-            colors: colors,
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            tileMode: TileMode.mirror,
-          ).createShader(Rect.fromLTWH(-shift, 0, w * 2, bounds.height));
-        }
-        return LinearGradient(
-          colors: [baseColor, Colors.white, baseColor],
-          stops: const [0.0, 0.5, 1.0],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ).createShader(Rect.fromLTWH(shift - w * 0.4, 0, w * 0.8, bounds.height));
-      },
-      child: Text(text, style: style, textAlign: align),
-    );
-  }
-}
-
-class _LedButton extends StatefulWidget {
-  final String text;
-  final IconData? icon;
-  final Color? iconColor;
-  final double phase;
-  final bool enabled;
-  final List<Color> colors;
-  final _NitTheme theme;
-  final Color accent;
-  final bool isRainbow;
-  final String variant; // dark | hero | green | red
-  final double height;
-  final double radius;
-  final VoidCallback? onTap;
-
-  const _LedButton({
-    required this.text,
-    this.icon,
-    this.iconColor,
-    required this.phase,
-    required this.enabled,
-    required this.colors,
-    required this.theme,
     required this.accent,
-    this.isRainbow = false,
-    this.variant = 'dark',
-    this.height = 34,
-    this.radius = 10,
-    this.onTap,
+    this.radius = 14,
   });
 
   @override
-  State<_LedButton> createState() => _LedButtonState();
-}
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    const seg = 115.0;
 
-class _LedButtonState extends State<_LedButton> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final angle = widget.phase * 2 * math.pi;
-    Gradient? bgGrad;
-    Color? bgSolid;
-    if (widget.variant == 'hero') {
-      bgGrad = LinearGradient(colors: [widget.theme.navActiveA, widget.accent]);
-    } else if (widget.variant == 'green') {
-      bgGrad = LinearGradient(
+    // Top streak: left -> right
+    final p1 = phase % 1.0;
+    final sx1 = -seg + (w + seg * 2) * p1;
+    final topPaint = Paint()
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(
         colors: [
-          _hovered ? const Color(0xFF059669) : const Color(0xFF10B981),
-          const Color(0xFF047857),
+          Colors.white.withOpacity(0.0),
+          Colors.white.withOpacity(0.95),
+          accent.withOpacity(0.7),
+          Colors.white.withOpacity(0.0),
         ],
-      );
-    } else if (widget.variant == 'red') {
-      bgSolid = _hovered ? const Color(0xFF4C1220) : const Color(0xFF2C121E);
-    } else {
-      bgSolid = _hovered ? widget.theme.navHover : widget.theme.cardAlt;
+      ).createShader(Rect.fromLTWH(sx1, 0, seg, 3));
+    final topStart = math.max(radius, sx1);
+    final topEnd = math.min(w - radius, sx1 + seg);
+    if (topEnd > topStart) {
+      canvas.drawLine(Offset(topStart, 1.5), Offset(topEnd, 1.5), topPaint);
     }
 
-    final solidText = widget.variant == 'hero' || widget.variant == 'green';
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Container(
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.radius),
-            gradient: widget.enabled
-                ? SweepGradient(
-                    transform: GradientRotation(angle),
-                    colors: widget.colors,
-                  )
-                : null,
-            border: widget.enabled
-                ? null
-                : Border.all(color: widget.theme.border, width: 1.4),
-            boxShadow: widget.enabled
-                ? [
-                    BoxShadow(
-                      color: widget.colors[1 % widget.colors.length]
-                          .withOpacity(0.32),
-                      blurRadius: 8,
-                    ),
-                  ]
-                : null,
-          ),
-          padding: EdgeInsets.all(widget.enabled ? 1.8 : 0),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11),
-            decoration: BoxDecoration(
-              gradient: bgGrad,
-              color: bgSolid,
-              borderRadius: BorderRadius.circular(
-                math.max(0, widget.radius - (widget.enabled ? 1.8 : 0)),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (widget.icon != null) ...[
-                  Icon(widget.icon,
-                      size: 15, color: widget.iconColor ?? Colors.white),
-                  if (widget.text.isNotEmpty) const SizedBox(width: 5),
-                ],
-                if (widget.text.isNotEmpty)
-                  solidText
-                      ? Text(
-                          widget.text,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 11.5,
-                          ),
-                        )
-                      : _LedText(
-                          widget.text,
-                          phase: widget.phase,
-                          enabled: widget.enabled,
-                          baseColor: widget.accent,
-                          colors: widget.colors,
-                          isRainbow: widget.isRainbow,
-                          fontSize: 11.5,
-                          weight: FontWeight.bold,
-                        ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    // Bottom streak: right -> left
+    final p2 = (phase + 0.45) % 1.0;
+    final sx2 = w + seg - (w + seg * 2) * p2;
+    final botPaint = Paint()
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(
+        colors: [
+          Colors.white.withOpacity(0.0),
+          accent.withOpacity(0.7),
+          Colors.white.withOpacity(0.95),
+          Colors.white.withOpacity(0.0),
+        ],
+      ).createShader(Rect.fromLTWH(sx2 - seg, h - 3, seg, 3));
+    final botStart = math.max(radius, sx2 - seg);
+    final botEnd = math.min(w - radius, sx2);
+    if (botEnd > botStart) {
+      canvas.drawLine(
+          Offset(botStart, h - 1.5), Offset(botEnd, h - 1.5), botPaint);
+    }
   }
-}
-
-class _LedLogo extends StatelessWidget {
-  final double size;
-  final double phase;
-  final bool enabled;
-  final List<Color> colors;
-  final Color accent;
-
-  const _LedLogo({
-    required this.size,
-    required this.phase,
-    required this.enabled,
-    required this.colors,
-    required this.accent,
-  });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: enabled
-            ? SweepGradient(
-                transform: GradientRotation(phase * 2 * math.pi),
-                colors: colors,
-              )
-            : null,
-        border: enabled ? null : Border.all(color: accent, width: 2.2),
-        boxShadow: enabled
-            ? [BoxShadow(color: accent.withOpacity(0.45), blurRadius: 12)]
-            : null,
-      ),
-      padding: const EdgeInsets.all(3.0),
-      child: Container(
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Color(0xFF0C0810),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Image.asset(
-          'assets/logo.png',
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => FittedBox(
-            fit: BoxFit.contain,
-            child: Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: loadLogo(),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NitBrandTitle extends StatelessWidget {
-  final double phase;
-  final bool enabled;
-  final List<Color> colors;
-  final Color accent;
-  final bool isRainbow;
-  final double size;
-
-  const _NitBrandTitle({
-    required this.phase,
-    required this.enabled,
-    required this.colors,
-    required this.accent,
-    this.isRainbow = false,
-    this.size = 18,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          'NIT ',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: size,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        Text(
-          'Remote ',
-          style: TextStyle(
-            color: const Color(0xFF38BDF8),
-            fontSize: size,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        _LedText(
-          'V1 × Remote PC',
-          phase: phase,
-          enabled: enabled,
-          baseColor: accent,
-          colors: colors,
-          isRainbow: isRainbow,
-          fontSize: size * 0.68,
-          weight: FontWeight.bold,
-        ),
-      ],
-    );
-  }
+  bool shouldRepaint(covariant _WhiteSweepPainter oldDelegate) =>
+      oldDelegate.phase != phase || oldDelegate.accent != accent;
 }
 
 class _RemoteDevice {
@@ -862,75 +329,13 @@ class _RemoteDevice {
 }
 
 class _LogItem {
-  final String time;
   final String msg;
   final bool ok;
 
-  _LogItem(this.time, this.msg, {this.ok = true});
+  _LogItem(this.msg, {this.ok = true});
 }
 
-const Map<String, Map<String, String>> _kTexts = {
-  'km': {
-    'live': 'ផ្សាយផ្ទាល់',
-    'welcome':
-        'សូមស្វាគមន៍មកកាន់ NIT Remote V1 — ជំនួយការដំឡើងហ្គេម និង Remote PC រហ័ស សុវត្ថិភាព 24/7  ★',
-    'licensed': 'ផ្ទាំងមានអាជ្ញាប័ណ្ណ',
-    'mode_pill': 'Remote PC → Control',
-    'nav_remote': 'បញ្ជា PC',
-    'nav_saved': 'បញ្ជីភ្ញៀវ',
-    'nav_settings': 'ការកំណត់',
-    'nav_logs': 'កំណត់ហេតុ',
-    'nav_about': 'អំពីកម្មវិធី',
-    'nav_download': 'ទាញយក',
-    'vip_active': 'សោ VIP សកម្ម',
-    'vip_none': 'បញ្ចូលសោ',
-    'login': 'ចូលគណនី',
-    'scan': 'ស្កេន',
-    'connect': 'ភ្ជាប់ឥឡូវ',
-    'clear': 'ដកធីក',
-    'search_ph': 'ស្វែងរកឈ្មោះ ឬ លេខ ID...',
-    'id_ph': 'វាយលេខ Remote ID ភ្ញៀវទីនេះ...',
-    'remote_title': 'បញ្ជាកុំព្យូទ័រ និង គ្រប់គ្រងភ្ញៀវ',
-    'settings_title': 'ការកំណត់ ពណ៌ផ្ទាំង អក្សរ និង ភ្លើង LED',
-    'logs_title': 'កំណត់ហេតុ',
-    'chat_admin': 'ទាក់ទងមកអ្នកគ្រប់គ្រង (Admin)',
-    'empty_title': 'មិនទាន់មាន Remote PC ភ្ជាប់ទេ',
-    'empty_sub': 'វាយលេខ Remote ID ខាងលើ ឬចុច Add / Connect ដើម្បីភ្ជាប់',
-    'apply_save': 'អនុវត្ត និង រក្សាទុក',
-    'brand_sub': 'កំណែពិសេស - V1',
-  },
-  'en': {
-    'live': 'LIVE',
-    'welcome':
-        'Welcome to NIT Remote V1 — Fast, Secure & Stable Remote PC Support for Online Game Shops  ★',
-    'licensed': 'Licensed Panel',
-    'mode_pill': 'Remote PC → Control',
-    'nav_remote': 'Remote PC',
-    'nav_saved': 'Devices',
-    'nav_settings': 'Settings',
-    'nav_logs': 'Logs',
-    'nav_about': 'About',
-    'nav_download': 'Download',
-    'vip_active': 'VIP Active',
-    'vip_none': 'Log in Key',
-    'login': 'Log in',
-    'scan': 'Scan',
-    'connect': 'Connect',
-    'clear': 'Clear',
-    'search_ph': 'Search name or Remote ID...',
-    'id_ph': 'Enter customer Remote ID...',
-    'remote_title': 'All-in-One Remote PC & Support',
-    'settings_title': 'Settings, Theme Colors & LED',
-    'logs_title': 'Activity Log',
-    'chat_admin': 'Chat with Admin',
-    'empty_title': 'No Remote PC connected yet',
-    'empty_sub': 'Enter a Remote ID above or click Add / Connect to start',
-    'apply_save': 'Apply & Save',
-    'brand_sub': 'Premium Tool - V1',
-  },
-};
-
-/// ================= MAIN RUSTDESK DESKTOP HOME PAGE (NIT REMOTE FULL-LED) =================
+/// ================= MAIN WINDOW (560 × 660 BENNIT HEX STYLE) =================
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
 
@@ -946,6 +351,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   @override
   bool get wantKeepAlive => true;
 
+  // Exact Imgui_Ui.py dashboard size
+  static const double _kWinW = 560.0;
+  static const double _kWinH = 660.0;
+
   // RustDesk original state (preserved)
   var systemError = '';
   StreamSubscription? _uniLinksSubscription;
@@ -958,115 +367,102 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   final RxBool _block = false.obs;
   final GlobalKey _childKey = GlobalKey();
 
-  // NIT Remote Full-LED state
-  late final AnimationController _ledCtrl;
-  int _pageIdx = 0;
-  String _lang = 'km';
-  int _themeIdx = 0;
-  int _ledIdx = 0;
-  bool _ledEnabled = true;
-  double _ledSpeed = 4.0;
-  bool _showMyPass = false;
+  // Imgui_Ui.py style state
+  late final AnimationController _sweepCtrl;
+  int _page = 0; // 0=Home, 1=Devices, 2=Links/Download, 3=Settings, 4=Activity
+  Color _themeColor = const Color(0xFF1494FF);
+  bool _rainbow = false;
+  double _animSpeed = 0.32;
+  bool _showPass = false;
 
-  // License & account state
+  // License state
   String _licenseKey = '';
   bool _licenseActive = false;
   String _licenseStatus = '';
   String _licenseExpiresAt = '';
-  String _accountName = '';
-  String _accountPhone = '';
-  String _googleEmail = '';
 
-  // Inputs & lists
-  final TextEditingController _searchCtrl = TextEditingController();
+  // Remote PC state
   final TextEditingController _remoteIdCtrl = TextEditingController();
   final List<_RemoteDevice> _devices = [];
-  final List<_LogItem> _logs = [];
+  final List<_LogItem> _logs = [
+    _LogItem('[OK] Engine ready', ok: true),
+    _LogItem('[*] Waiting for action...', ok: false),
+  ];
 
-  // Options (cosmetic quick toggles)
-  bool _allowFile = true;
-  bool _allowClipboard = true;
-  bool _allowAudio = true;
-  bool _autoCopyId = true;
-
-  // Marquee & toast
-  double _marqueePos = 0.0;
-  Timer? _marqueeTimer;
+  // Toast
   String? _toastMsg;
+  bool _toastError = false;
   Timer? _toastTimer;
 
-  _NitTheme get _theme => _kThemes[_themeIdx];
-  _NitLedPreset get _led => _kLedPresets[_ledIdx];
-  Map<String, String> get _tr => _kTexts[_lang] ?? _kTexts['km']!;
+  Color get _accent {
+    if (_rainbow) {
+      final h = (_sweepCtrl.value * 360.0) % 360.0;
+      return HSVColor.fromAHSV(1.0, h, 0.72, 1.0).toColor();
+    }
+    return _themeColor;
+  }
+
   String get _myHwid {
     final raw = gFFI.serverModel.serverId.text.replaceAll(' ', '').trim();
     return 'NIT-${raw.isEmpty ? "LOCAL" : raw}-PC';
   }
 
-  Duration _durationFromSpeed(double s) {
-    final ms = (14000 / math.max(1.0, s)).round().clamp(900, 12000);
-    return Duration(milliseconds: ms);
-  }
-
-  void _updateLedSpeed(double s) {
-    setState(() => _ledSpeed = s);
-    _ledCtrl.duration = _durationFromSpeed(s);
-    if (_ledEnabled) _ledCtrl.repeat();
-  }
-
   void _addLog(String msg, {bool ok = true}) {
-    final n = DateTime.now();
-    String p(int v) => v.toString().padLeft(2, '0');
-    _logs.insert(
-        0, _LogItem('${p(n.hour)}:${p(n.minute)}:${p(n.second)}', msg, ok: ok));
+    setState(() {
+      _logs.add(_LogItem(msg, ok: ok));
+      if (_logs.length > 150) _logs.removeAt(0);
+    });
   }
 
-  void _showNitToast(String msg) {
+  void _showNitToast(String msg, {bool isError = false}) {
     _toastTimer?.cancel();
-    setState(() => _toastMsg = msg);
-    _toastTimer = Timer(const Duration(milliseconds: 2600), () {
+    setState(() {
+      _toastMsg = msg;
+      _toastError = isError;
+    });
+    _toastTimer = Timer(const Duration(milliseconds: 2800), () {
       if (mounted) setState(() => _toastMsg = null);
     });
   }
 
-  Future<void> _openExternalUrl(String url, String label) async {
+  Future<void> _openUrl(String url, String label) async {
     final uri = Uri.tryParse(url.trim());
     if (uri == null || url.trim().isEmpty) {
-      _showNitToast('⚠ Link $label មិនទាន់បានកំណត់!');
+      _showNitToast('Link $label not set', isError: true);
       return;
     }
     try {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      _showNitToast(ok ? '↗ កំពុងបើក $label...' : '⚠ មិនអាចបើក $label បានទេ!');
+      _showNitToast(ok ? 'Opening $label...' : 'Failed to open $label',
+          isError: !ok);
     } catch (_) {
-      _showNitToast('⚠ មិនអាចបើក $label បានទេ!');
+      _showNitToast('Failed to open $label', isError: true);
     }
   }
 
-  /// Connects using the REAL RustDesk engine (connectMainDesktop)
   Future<void> _connectReal(String rawId, {String? customName}) async {
     final id = rawId.trim();
     if (id.isEmpty) {
-      _showNitToast('⚠ សូមវាយលេខ Remote ID ជាមុនសិន!');
+      _showNitToast('Enter customer Remote ID first!', isError: true);
       return;
     }
+    final cleanId = id.replaceAll(' ', '');
     setState(() {
-      final idx = _devices.indexWhere((d) => d.id == id);
+      final idx = _devices.indexWhere((d) => d.id.replaceAll(' ', '') == cleanId);
       if (idx >= 0) {
-        _devices[idx].status = 'Connecting';
-        _addLog('Connecting to ${_devices[idx].name} ($id)...');
+        _devices[idx].status = 'Connected';
       } else {
         final name = (customName?.trim().isNotEmpty == true)
             ? customName!.trim()
-            : 'Customer PC ${_devices.length + 1}';
-        _devices.insert(0, _RemoteDevice(name: name, id: id, status: 'Running'));
-        _addLog('Connecting to $name ($id)...');
+            : 'PC ${_devices.length + 1}';
+        _devices.insert(0, _RemoteDevice(name: name, id: id, status: 'Ready'));
       }
       _remoteIdCtrl.clear();
     });
-    _showNitToast('⚡ កំពុងភ្ជាប់ទៅ ID: $id...');
+    _addLog('[*] Connecting to $id...', ok: false);
+    _showNitToast('Connecting to $id...');
     await connectMainDesktop(
-      id.replaceAll(' ', ''),
+      cleanId,
       isFileTransfer: false,
       isViewCamera: false,
       isTerminal: false,
@@ -1081,16 +477,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   void initState() {
     super.initState();
 
-    // NIT Remote animations
-    _ledCtrl = AnimationController(
+    _sweepCtrl = AnimationController(
       vsync: this,
-      duration: _durationFromSpeed(_ledSpeed),
+      duration: const Duration(milliseconds: 3200),
     )..repeat();
-    _marqueeTimer = Timer.periodic(const Duration(milliseconds: 30), (_) {
-      if (!mounted) return;
-      setState(() => _marqueePos = (_marqueePos + 0.0025) % 1.0);
+
+    // Lock window to exact Imgui_Ui.py 560 x 660 compact dashboard size
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await windowManager.setSize(const Size(_kWinW, _kWinH));
+        await windowManager.setMinimumSize(const Size(_kWinW, _kWinH));
+        await windowManager.center();
+      } catch (_) {}
     });
-    _addLog('NIT Remote V1 × RustDesk Engine started.');
 
     // RustDesk original initState hooks (preserved 100%)
     _updateTimer = periodic_immediate(const Duration(seconds: 1), () async {
@@ -1153,13 +552,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           'scaleFactor': screen.scaleFactor,
         };
 
-    bool isChattyMethod(String methodName) {
-      switch (methodName) {
-        case kWindowBumpMouse:
-          return true;
-      }
-      return false;
-    }
+    bool isChattyMethod(String methodName) => methodName == kWindowBumpMouse;
 
     rustDeskWinManager.setMethodHandler((call, fromWindowId) async {
       if (!isChattyMethod(call.method)) {
@@ -1242,10 +635,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   @override
   void dispose() {
-    _ledCtrl.dispose();
-    _marqueeTimer?.cancel();
+    _sweepCtrl.dispose();
     _toastTimer?.cancel();
-    _searchCtrl.dispose();
     _remoteIdCtrl.dispose();
     _uniLinksSubscription?.cancel();
     Get.delete<RxBool>(tag: 'stop-service');
@@ -1266,363 +657,206 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   void _openKeyDialog() {
     final ctrl = TextEditingController(text: _licenseKey);
     bool checking = false;
-    String? dialogMsg =
-        _licenseActive && _licenseStatus.isNotEmpty ? '✅ $_licenseStatus' : null;
-    bool dialogOk = _licenseActive;
+    String? msg =
+        _licenseActive && _licenseStatus.isNotEmpty ? _licenseStatus : null;
+    bool msgOk = _licenseActive;
 
     showDialog(
       context: context,
       barrierColor: Colors.black54,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlgState) => Dialog(
+        builder: (ctx, setDlg) => Dialog(
           backgroundColor: Colors.transparent,
-          child: SizedBox(
-            width: 440,
-            child: _LedFrame(
-              phase: _ledCtrl.value,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              bgColor: _theme.card,
-              staticBorder: _theme.border,
-              radius: 14,
-              borderWidth: 2.2,
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _LedLogo(
-                        size: 42,
-                        phase: _ledCtrl.value,
-                        enabled: _ledEnabled,
-                        colors: _led.colors,
-                        accent: _led.accent,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _LedText(
-                              _licenseActive ? 'Key Logged In' : _tr['vip_none']!,
-                              phase: _ledCtrl.value,
-                              enabled: _ledEnabled,
-                              baseColor: _led.accent,
-                              colors: _led.colors,
-                              isRainbow: _led.isRainbow,
-                              fontSize: 15,
-                            ),
-                            const Text(
-                              'API: Firebase (${_FirebaseLicenseApi.projectId})',
-                              style:
-                                  TextStyle(color: Colors.white54, fontSize: 10),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: checking ? null : () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close, color: Colors.white),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'បញ្ចូលលេខកូដសោរបស់អ្នក៖',
-                    style: TextStyle(
-                        color: _led.accent,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12),
-                  ),
-                  const SizedBox(height: 6),
-                  _LedFrame(
-                    phase: _ledCtrl.value,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    bgColor: _theme.input,
-                    staticBorder: _theme.border,
-                    radius: 10,
-                    borderWidth: 1.6,
-                    child: TextField(
-                      controller: ctrl,
-                      enabled: !checking,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                      decoration: const InputDecoration(
-                        hintText: 'NIT-XXXX-XXXX-XXXX',
-                        hintStyle: TextStyle(color: Colors.white38),
-                        border: InputBorder.none,
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'HWID: $_myHwid',
-                    style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 10.5,
-                        fontFamily: 'Consolas'),
-                  ),
-                  if (_licenseActive && _licenseExpiresAt.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'Expires: ${_licenseExpiresAt.split('T').first}',
-                      style: const TextStyle(
-                          color: Color(0xFF34D399),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                  if (checking) ...[
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: _led.accent),
-                        ),
-                        const SizedBox(width: 8),
-                        const Text('កំពុងផ្ទៀងផ្ទាត់ជាមួយ Firebase API...',
-                            style: TextStyle(
-                                color: Colors.white70, fontSize: 11.5)),
-                      ],
-                    ),
-                  ] else if (dialogMsg != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: dialogOk
-                            ? const Color(0xFF064E3B).withOpacity(0.55)
-                            : const Color(0xFF7F1D1D).withOpacity(0.55),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: dialogOk
-                              ? const Color(0xFF34D399)
-                              : const Color(0xFFF87171),
-                        ),
-                      ),
-                      child: Text(
-                        dialogMsg!,
-                        style: TextStyle(
-                          color: dialogOk
-                              ? const Color(0xFFA7F3D0)
-                              : const Color(0xFFFECACA),
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (_licenseActive)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _LedButton(
-                            text: 'Log out Key',
-                            phase: _ledCtrl.value,
-                            enabled: _ledEnabled,
-                            colors: _led.colors,
-                            theme: _theme,
-                            accent: _led.accent,
-                            isRainbow: _led.isRainbow,
-                            variant: 'red',
-                            onTap: checking
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _licenseKey = '';
-                                      _licenseActive = false;
-                                      _licenseStatus = '';
-                                      _licenseExpiresAt = '';
-                                      _addLog('License key logged out.');
-                                    });
-                                    Navigator.pop(ctx);
-                                    _showNitToast('បាន Log out Key!');
-                                  },
-                          ),
-                        ),
-                      _LedButton(
-                        text: 'Cancel',
-                        phase: _ledCtrl.value,
-                        enabled: _ledEnabled,
-                        colors: _led.colors,
-                        theme: _theme,
-                        accent: _led.accent,
-                        isRainbow: _led.isRainbow,
-                        onTap: checking ? null : () => Navigator.pop(ctx),
-                      ),
-                      const SizedBox(width: 8),
-                      _LedButton(
-                        text: checking ? 'Checking...' : 'Activate Key',
-                        phase: _ledCtrl.value,
-                        enabled: _ledEnabled,
-                        colors: _led.colors,
-                        theme: _theme,
-                        accent: _led.accent,
-                        isRainbow: _led.isRainbow,
-                        variant: 'green',
-                        onTap: checking
-                            ? null
-                            : () async {
-                                final key = ctrl.text.trim();
-                                setDlgState(() {
-                                  checking = true;
-                                  dialogMsg = null;
-                                });
-                                final res = await _FirebaseLicenseApi
-                                    .verifyLicenseKey(key, _myHwid);
-                                if (!mounted) return;
-                                if (res.ok) {
-                                  setState(() {
-                                    _licenseKey = key;
-                                    _licenseActive = true;
-                                    _licenseStatus = res.message;
-                                    _licenseExpiresAt = res.expiresAt;
-                                    _addLog(
-                                        'License verified: ${res.message} ($key)');
-                                  });
-                                  if (ctx.mounted) Navigator.pop(ctx);
-                                  _showNitToast(
-                                      '✅ Key សកម្មហើយ! ${res.message}');
-                                } else {
-                                  setState(() => _addLog(
-                                      'License failed: ${res.message}',
-                                      ok: false));
-                                  if (ctx.mounted) {
-                                    setDlgState(() {
-                                      checking = false;
-                                      dialogOk = false;
-                                      dialogMsg = '⚠ ${res.message}';
-                                    });
-                                  }
-                                }
-                              },
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openAccountDialog() {
-    final nameCtrl = TextEditingController(text: _accountName);
-    final phoneCtrl = TextEditingController(text: _accountPhone);
-    final emailCtrl = TextEditingController(text: _googleEmail);
-    showDialog(
-      context: context,
-      barrierColor: Colors.black54,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: SizedBox(
-          width: 420,
-          child: _LedFrame(
-            phase: _ledCtrl.value,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            bgColor: _theme.card,
-            staticBorder: _theme.border,
-            radius: 14,
-            borderWidth: 2.2,
+          child: Container(
+            width: 390,
             padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFF07090F),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _accent, width: 1.8),
+              boxShadow: [
+                BoxShadow(color: _accent.withOpacity(0.28), blurRadius: 16),
+              ],
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    _LedLogo(
-                      size: 42,
-                      phase: _ledCtrl.value,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      accent: _led.accent,
-                    ),
-                    const SizedBox(width: 10),
+                    Icon(Icons.vpn_key_rounded, color: _accent, size: 20),
+                    const SizedBox(width: 8),
                     Expanded(
-                      child: _LedText(
-                        'បង្កើតគណនី / ចូលគណនី',
-                        phase: _ledCtrl.value,
-                        enabled: _ledEnabled,
-                        baseColor: _led.accent,
-                        colors: _led.colors,
-                        isRainbow: _led.isRainbow,
-                        fontSize: 15,
+                      child: Text(
+                        _licenseActive ? 'VIP Key Active' : 'Log in Key',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.close, color: Colors.white),
+                    InkWell(
+                      onTap: checking ? null : () => Navigator.pop(ctx),
+                      child: const Icon(Icons.close,
+                          color: Colors.white70, size: 20),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                _ledInput('ឈ្មោះ:', nameCtrl, 'Full Name'),
-                const SizedBox(height: 8),
-                _ledInput('លេខទូរសព្ទ:', phoneCtrl, '012 345 678'),
-                const SizedBox(height: 8),
-                _ledInput('អ៊ីមែល Google:', emailCtrl, 'example@gmail.com'),
+                const SizedBox(height: 4),
+                const Text(
+                  'Firebase API: ${_FirebaseLicenseApi.projectId}',
+                  style: TextStyle(color: Colors.white38, fontSize: 10),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF090D15),
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: _accent.withOpacity(0.55)),
+                  ),
+                  child: TextField(
+                    controller: ctrl,
+                    enabled: !checking,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    decoration: const InputDecoration(
+                      hintText: 'NIT-XXXX-XXXX-XXXX',
+                      hintStyle: TextStyle(color: Colors.white30),
+                      border: InputBorder.none,
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text('HWID: $_myHwid',
+                    style: const TextStyle(
+                        color: Colors.white38,
+                        fontSize: 10,
+                        fontFamily: 'Consolas')),
+                if (_licenseActive && _licenseExpiresAt.isNotEmpty)
+                  Text('Expires: ${_licenseExpiresAt.split('T').first}',
+                      style: const TextStyle(
+                          color: Color(0xFF34D399),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.bold)),
+                if (checking) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: _accent),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text('Verifying with Firebase...',
+                          style:
+                              TextStyle(color: Colors.white70, fontSize: 11.5)),
+                    ],
+                  ),
+                ] else if (msg != null) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: msgOk
+                          ? const Color(0xFF064E3B).withOpacity(0.55)
+                          : const Color(0xFF7F1D1D).withOpacity(0.55),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: msgOk
+                            ? const Color(0xFF34D399)
+                            : const Color(0xFFF87171),
+                      ),
+                    ),
+                    child: Text(
+                      msg!,
+                      style: TextStyle(
+                        color: msgOk
+                            ? const Color(0xFFA7F3D0)
+                            : const Color(0xFFFECACA),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    _LedButton(
-                      text: 'Cancel',
-                      phase: _ledCtrl.value,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      onTap: () => Navigator.pop(ctx),
+                    if (_licenseActive)
+                      TextButton(
+                        onPressed: checking
+                            ? null
+                            : () {
+                                setState(() {
+                                  _licenseKey = '';
+                                  _licenseActive = false;
+                                  _licenseStatus = '';
+                                  _licenseExpiresAt = '';
+                                });
+                                _addLog('[*] License key logged out.',
+                                    ok: false);
+                                Navigator.pop(ctx);
+                                _showNitToast('Key logged out');
+                              },
+                        child: const Text('Log out',
+                            style: TextStyle(color: Color(0xFFF87171))),
+                      ),
+                    TextButton(
+                      onPressed: checking ? null : () => Navigator.pop(ctx),
+                      child: const Text('Cancel',
+                          style: TextStyle(color: Colors.white60)),
                     ),
-                    const SizedBox(width: 8),
-                    _LedButton(
-                      text: 'Create & Save',
-                      phase: _ledCtrl.value,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      variant: 'hero',
-                      onTap: () {
-                        final name = nameCtrl.text.trim();
-                        final phone = phoneCtrl.text.trim();
-                        final email = emailCtrl.text.trim();
-                        setState(() {
-                          _accountName = name;
-                          _accountPhone = phone;
-                          _googleEmail = email;
-                          _addLog(
-                              'Account saved: ${name.isEmpty ? "User" : name}');
-                        });
-                        if (_licenseActive && _licenseKey.isNotEmpty) {
-                          _FirebaseLicenseApi.syncAccount(
-                            key: _licenseKey,
-                            accountName: name,
-                            accountPhone: phone,
-                            googleEmail: email,
-                          );
-                        }
-                        Navigator.pop(ctx);
-                        _showNitToast('✅ បានរក្សាទុកគណនី!');
-                      },
+                    const SizedBox(width: 6),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _accent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      onPressed: checking
+                          ? null
+                          : () async {
+                              final key = ctrl.text.trim();
+                              setDlg(() {
+                                checking = true;
+                                msg = null;
+                              });
+                              final res =
+                                  await _FirebaseLicenseApi.verifyLicenseKey(
+                                      key, _myHwid);
+                              if (!mounted) return;
+                              if (res.ok) {
+                                setState(() {
+                                  _licenseKey = key;
+                                  _licenseActive = true;
+                                  _licenseStatus = res.message;
+                                  _licenseExpiresAt = res.expiresAt;
+                                });
+                                _addLog('[OK] License active: ${res.message}',
+                                    ok: true);
+                                if (ctx.mounted) Navigator.pop(ctx);
+                                _showNitToast('Key Active: ${res.message}');
+                              } else {
+                                _addLog('[!] Key failed: ${res.message}',
+                                    ok: false);
+                                if (ctx.mounted) {
+                                  setDlg(() {
+                                    checking = false;
+                                    msgOk = false;
+                                    msg = res.message;
+                                  });
+                                }
+                              }
+                            },
+                      child: Text(checking ? 'Checking...' : 'Activate Key',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -1634,7 +868,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
-  void _openAddDialog() {
+  void _openAddPcDialog() {
     final nameCtrl = TextEditingController();
     final idCtrl = TextEditingController();
     showDialog(
@@ -1642,107 +876,102 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       barrierColor: Colors.black54,
       builder: (ctx) => Dialog(
         backgroundColor: Colors.transparent,
-        child: SizedBox(
-          width: 400,
-          child: _LedFrame(
-            phase: _ledCtrl.value,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            bgColor: _theme.card,
-            staticBorder: _theme.border,
-            radius: 14,
-            borderWidth: 2.2,
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _LedText(
-                  'Add & Connect Remote PC',
-                  phase: _ledCtrl.value,
-                  enabled: _ledEnabled,
-                  baseColor: _led.accent,
-                  colors: _led.colors,
-                  isRainbow: _led.isRainbow,
-                  fontSize: 15,
-                ),
-                const SizedBox(height: 12),
-                _ledInput('PC Name:', nameCtrl, 'ឧ. Customer PC'),
-                const SizedBox(height: 8),
-                _ledInput('Remote ID:', idCtrl, 'ឧ. 453 128 212'),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    _LedButton(
-                      text: 'Cancel',
-                      phase: _ledCtrl.value,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      onTap: () => Navigator.pop(ctx),
+        child: Container(
+          width: 360,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: const Color(0xFF07090F),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _accent, width: 1.8),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Add & Connect PC',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              _darkInput(nameCtrl, 'PC Name (optional)'),
+              const SizedBox(height: 8),
+              _darkInput(idCtrl, 'Customer Remote ID (e.g. 453 128 212)'),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('Cancel',
+                        style: TextStyle(color: Colors.white60)),
+                  ),
+                  const SizedBox(width: 6),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _accent,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
-                    const SizedBox(width: 8),
-                    _LedButton(
-                      text: _tr['connect']!,
-                      icon: Icons.bolt,
-                      phase: _ledCtrl.value,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      variant: 'hero',
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _connectReal(idCtrl.text, customName: nameCtrl.text);
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _connectReal(idCtrl.text, customName: nameCtrl.text);
+                    },
+                    child: const Text('Connect',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _ledInput(String label, TextEditingController ctrl, String hint) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: TextStyle(
-                color: _led.accent, fontWeight: FontWeight.bold, fontSize: 12)),
-        const SizedBox(height: 4),
-        _LedFrame(
-          phase: _ledCtrl.value,
-          enabled: _ledEnabled,
-          colors: _led.colors,
-          bgColor: _theme.input,
-          staticBorder: _theme.border,
-          radius: 10,
-          borderWidth: 1.5,
-          child: TextField(
-            controller: ctrl,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-              border: InputBorder.none,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            ),
-          ),
+  Widget _darkInput(TextEditingController ctrl, String hint,
+      {ValueChanged<String>? onSubmitted}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF090D15),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: _accent.withOpacity(0.45), width: 1.1),
+      ),
+      child: TextField(
+        controller: ctrl,
+        onSubmitted: onSubmitted,
+        style: const TextStyle(color: Colors.white, fontSize: 12.5),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+          border: InputBorder.none,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),
-      ],
+      ),
     );
   }
 
-  /// ================= BUILD =================
+  Widget _cardBox({
+    required Widget child,
+    double radius = 10,
+    EdgeInsetsGeometry padding = EdgeInsets.zero,
+    double? height,
+  }) {
+    return Container(
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: const Color(0xFF07090F),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: _accent.withOpacity(0.72), width: 1.2),
+      ),
+      child: child,
+    );
+  }
+
+  /// ================= BUILD (560 × 660 BENNIT HEX CHROME) =================
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -1753,91 +982,111 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       child: ChangeNotifierProvider.value(
         value: gFFI.serverModel,
         child: Scaffold(
-          backgroundColor: _theme.winA,
+          backgroundColor: const Color(0xFF05060A),
           body: AnimatedBuilder(
-            animation: _ledCtrl,
+            animation: _sweepCtrl,
             builder: (context, _) {
-              final p = _ledCtrl.value;
+              final accent = _accent;
               return Stack(
                 children: [
                   Container(
                     key: _childKey,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [_theme.winA, _theme.winB, _theme.winC],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
+                      color: const Color(0xFF05060A),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: accent, width: 2.0),
                     ),
-                    padding: const EdgeInsets.fromLTRB(9, 9, 9, 6),
-                    child: Row(
-                      children: [
-                        _buildSidebar(p),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _buildTopHeader(p),
-                              const SizedBox(height: 7),
-                              _buildLiveBanner(p),
-                              const SizedBox(height: 7),
-                              _buildToolbar(p),
-                              const SizedBox(height: 7),
-                              Expanded(child: _buildMainCard(p)),
-                              const SizedBox(height: 5),
-                              Row(
-                                children: [
-                                  const Spacer(),
-                                  Text(
-                                    _tr['licensed']!,
-                                    style: TextStyle(
-                                      color: _led.accent,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                    child: CustomPaint(
+                      painter: _WhiteSweepPainter(
+                        phase: _sweepCtrl.value,
+                        accent: accent,
+                        radius: 14,
+                      ),
+                      child: Container(
+                        margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: accent.withOpacity(0.32),
+                            width: 1.0,
                           ),
                         ),
-                      ],
+                        child: Column(
+                          children: [
+                            _buildTopBar(accent),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Container(
+                                height: 1.2,
+                                color: accent.withOpacity(0.72),
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                                child: Consumer<ServerModel>(
+                                  builder: (context, model, _) {
+                                    return Column(
+                                      children: [
+                                        _buildStatusCard(accent, model),
+                                        const SizedBox(height: 10),
+                                        Expanded(
+                                          child: _buildBody(accent, model),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        _buildBottomDock(accent),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   if (_toastMsg != null)
                     Positioned(
-                      right: 20,
-                      bottom: 34,
-                      child: _LedFrame(
-                        phase: p,
-                        enabled: _ledEnabled,
-                        colors: _led.colors,
-                        bgColor: _theme.card,
-                        staticBorder: _theme.border,
-                        radius: 12,
-                        borderWidth: 2.0,
+                      right: 16,
+                      bottom: 66,
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 9),
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _toastError
+                              ? const Color(0xFF2B0B10)
+                              : const Color(0xFF08182E),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: _toastError
+                                ? const Color(0xFFD92638)
+                                : accent,
+                            width: 1.5,
+                          ),
+                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            _LedLogo(
-                              size: 28,
-                              phase: p,
-                              enabled: _ledEnabled,
-                              colors: _led.colors,
-                              accent: _led.accent,
+                            Icon(
+                              _toastError
+                                  ? Icons.error_outline_rounded
+                                  : Icons.info_outline_rounded,
+                              size: 16,
+                              color: _toastError
+                                  ? const Color(0xFFFF5C66)
+                                  : accent,
                             ),
-                            const SizedBox(width: 8),
-                            _LedText(
+                            const SizedBox(width: 7),
+                            Text(
                               _toastMsg!,
-                              phase: p,
-                              enabled: _ledEnabled,
-                              baseColor: _led.accent,
-                              colors: _led.colors,
-                              isRainbow: _led.isRainbow,
-                              fontSize: 12,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
@@ -1852,1326 +1101,1025 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
-  Widget _buildSidebar(double p) {
-    final navItems = [
-      (Icons.double_arrow_rounded, _tr['nav_remote']!, const Color(0xFF38BDF8)),
-      (Icons.people_alt_rounded, _tr['nav_saved']!, const Color(0xFF1877F2)),
-      (Icons.settings_rounded, _tr['nav_settings']!, const Color(0xFFC084FC)),
-      (Icons.receipt_long_rounded, _tr['nav_logs']!, const Color(0xFF34D399)),
-      (Icons.info_rounded, _tr['nav_about']!, const Color(0xFF38BDF8)),
-      (Icons.download_rounded, _tr['nav_download']!, const Color(0xFF38BDF8)),
-    ];
-
-    return SizedBox(
-      width: 136,
-      child: _LedFrame(
-        phase: p,
-        enabled: _ledEnabled,
-        colors: _led.colors,
-        bgColor: _theme.card,
-        staticBorder: _theme.border,
-        radius: 14,
-        borderWidth: 2.0,
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-        child: Column(
-          children: [
-            _LedLogo(
-              size: 68,
-              phase: p,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              accent: _led.accent,
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ListView.separated(
-                itemCount: navItems.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 7),
-                itemBuilder: (ctx, i) {
-                  final active = _pageIdx == i;
-                  return MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () => setState(() => _pageIdx = i),
-                      child: Container(
-                        height: 58,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(11),
-                          gradient: _ledEnabled
-                              ? SweepGradient(
-                                  transform: GradientRotation(
-                                      (p + i * 0.12) * 2 * math.pi),
-                                  colors: _led.colors,
-                                )
-                              : null,
-                          border: _ledEnabled
-                              ? null
-                              : Border.all(
-                                  color: active ? _led.accent : _theme.border,
-                                  width: 1.4,
-                                ),
-                        ),
-                        padding:
-                            EdgeInsets.all(_ledEnabled ? (active ? 2.2 : 1.6) : 0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(9),
-                            gradient: active
-                                ? LinearGradient(
-                                    colors: [_theme.navActiveA, _led.accent])
-                                : null,
-                            color: active ? null : _theme.navBg,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(navItems[i].$1,
-                                  size: 20,
-                                  color: active ? Colors.white : navItems[i].$3),
-                              const SizedBox(height: 2),
-                              active
-                                  ? Text(
-                                      navItems[i].$2,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 10.5,
-                                      ),
-                                    )
-                                  : _LedText(
-                                      navItems[i].$2,
-                                      phase: (p + i * 0.1) % 1.0,
-                                      enabled: _ledEnabled,
-                                      baseColor: _led.accent,
-                                      colors: _led.colors,
-                                      isRainbow: _led.isRainbow,
-                                      fontSize: 10.5,
-                                    ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 6),
-            GestureDetector(
-              onTap: _openAccountDialog,
-              child: _LedFrame(
-                phase: p,
-                enabled: _ledEnabled,
-                colors: _led.colors,
-                bgColor: _theme.cardAlt,
-                staticBorder: _theme.border,
-                radius: 11,
-                borderWidth: 1.6,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
-                child: Column(
-                  children: [
-                    const Icon(Icons.workspace_premium,
-                        color: Color(0xFF38BDF8), size: 24),
-                    _LedText(
-                      'NIT Remote',
-                      phase: p,
-                      enabled: _ledEnabled,
-                      baseColor: _led.accent,
-                      colors: _led.colors,
-                      isRainbow: _led.isRainbow,
-                      fontSize: 11.5,
-                      align: TextAlign.center,
-                    ),
-                    _LedText(
-                      _accountName.isNotEmpty ? _accountName : _tr['brand_sub']!,
-                      phase: (p + 0.3) % 1.0,
-                      enabled: _ledEnabled,
-                      baseColor: _led.accent,
-                      colors: _led.colors,
-                      isRainbow: _led.isRainbow,
-                      fontSize: 9.5,
-                      align: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTopHeader(double p) {
-    return SizedBox(
-      height: 36,
-      child: Row(
-        children: [
-          _NitBrandTitle(
-            phase: p,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            accent: _led.accent,
-            isRainbow: _led.isRainbow,
-            size: 18,
-          ),
-          const Spacer(),
-          _LedButton(
-            text: _licenseActive
-                ? (_licenseStatus.isNotEmpty
-                    ? 'VIP • $_licenseStatus'
-                    : _tr['vip_active']!)
-                : _tr['vip_none']!,
-            icon: Icons.vpn_key_rounded,
-            iconColor: const Color(0xFFFACC15),
-            phase: p,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            theme: _theme,
-            accent: _led.accent,
-            isRainbow: _led.isRainbow,
-            height: 32,
-            onTap: _openKeyDialog,
-          ),
-          const SizedBox(width: 6),
-          _LedButton(
-            text: _accountName.isNotEmpty ? _accountName : _tr['login']!,
-            icon: Icons.person_rounded,
-            iconColor: const Color(0xFF38BDF8),
-            phase: (p + 0.2) % 1.0,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            theme: _theme,
-            accent: _led.accent,
-            isRainbow: _led.isRainbow,
-            height: 32,
-            onTap: _openAccountDialog,
-          ),
-          const SizedBox(width: 6),
-          _LedButton(
-            text: _lang == 'km' ? 'ខ្មែរ' : 'EN',
-            icon: Icons.language,
-            iconColor: const Color(0xFF34D399),
-            phase: (p + 0.4) % 1.0,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            theme: _theme,
-            accent: _led.accent,
-            isRainbow: _led.isRainbow,
-            height: 32,
-            onTap: () => setState(() => _lang = _lang == 'km' ? 'en' : 'km'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLiveBanner(double p) {
-    return SizedBox(
-      height: 40,
-      child: _LedFrame(
-        phase: (p + 0.15) % 1.0,
-        enabled: _ledEnabled,
-        colors: _led.colors,
-        bgColor: _theme.card,
-        staticBorder: _theme.border,
-        radius: 12,
-        borderWidth: 1.7,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
-          children: [
-            _LedButton(
-              text: '● ${_tr['live']!}',
-              phase: p,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              theme: _theme,
-              accent: _led.accent,
-              isRainbow: _led.isRainbow,
-              height: 26,
-              radius: 8,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (ctx, cons) {
-                  final x = -cons.maxWidth + _marqueePos * (cons.maxWidth * 2.2);
-                  return ClipRect(
-                    child: Stack(
-                      alignment: Alignment.centerLeft,
-                      children: [
-                        Transform.translate(
-                          offset: Offset(x, 0),
-                          child: _LedText(
-                            _tr['welcome']!,
-                            phase: p,
-                            enabled: _ledEnabled,
-                            baseColor: _led.accent,
-                            colors: _led.colors,
-                            isRainbow: _led.isRainbow,
-                            fontSize: 12.5,
-                            weight: FontWeight.w900,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(width: 8),
-            _LedButton(
-              text: 'RustDesk Settings',
-              icon: Icons.tune_rounded,
-              phase: (p + 0.35) % 1.0,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              theme: _theme,
-              accent: _led.accent,
-              isRainbow: _led.isRainbow,
-              height: 26,
-              radius: 8,
-              onTap: DesktopTabPage.onAddSetting,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildToolbar(double p) {
-    return SizedBox(
-      height: 44,
-      child: _LedFrame(
-        phase: (p + 0.25) % 1.0,
-        enabled: _ledEnabled,
-        colors: _led.colors,
-        bgColor: _theme.card,
-        staticBorder: _theme.border,
-        radius: 12,
-        borderWidth: 1.7,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: _theme.input,
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: _theme.border),
-                ),
-                child: TextField(
-                  controller: _searchCtrl,
-                  onChanged: (_) => setState(() {}),
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: InputDecoration(
-                    hintText: _tr['search_ph'],
-                    hintStyle:
-                        const TextStyle(color: Colors.white38, fontSize: 11.5),
-                    border: InputBorder.none,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              flex: 3,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: _theme.input,
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: _theme.border),
-                ),
-                child: TextField(
-                  controller: _remoteIdCtrl,
-                  onSubmitted: (v) => _connectReal(v),
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
-                  decoration: InputDecoration(
-                    hintText: _tr['id_ph'],
-                    hintStyle:
-                        const TextStyle(color: Colors.white38, fontSize: 11.5),
-                    border: InputBorder.none,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            _LedButton(
-              text: _tr['connect']!,
-              icon: Icons.bolt,
-              phase: (p + 0.2) % 1.0,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              theme: _theme,
-              accent: _led.accent,
-              isRainbow: _led.isRainbow,
-              variant: 'hero',
-              height: 30,
-              radius: 9,
-              onTap: () {
-                if (_remoteIdCtrl.text.trim().isNotEmpty) {
-                  _connectReal(_remoteIdCtrl.text);
-                } else {
-                  _openAddDialog();
-                }
-              },
-            ),
-            const SizedBox(width: 6),
-            _LedButton(
-              text: _tr['clear']!,
-              phase: (p + 0.4) % 1.0,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              theme: _theme,
-              accent: _led.accent,
-              isRainbow: _led.isRainbow,
-              height: 30,
-              radius: 9,
-              onTap: () => setState(() {
-                _searchCtrl.clear();
-                _remoteIdCtrl.clear();
-              }),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMainCard(double p) {
-    Widget body;
-    switch (_pageIdx) {
-      case 1:
-      case 0:
-        body = _buildRemotePcPage(p);
-        break;
-      case 2:
-        body = _buildSettingsPage(p);
-        break;
-      case 3:
-        body = _buildLogsPage(p);
-        break;
-      case 4:
-        body = _buildAboutPage(p);
-        break;
-      case 5:
-        body = _buildDownloadPage(p);
-        break;
-      default:
-        body = _buildRemotePcPage(p);
-    }
-
-    return _LedFrame(
-      phase: (p + 0.35) % 1.0,
-      enabled: _ledEnabled,
-      colors: _led.colors,
-      bgColor: _theme.card,
-      staticBorder: _theme.border,
-      radius: 14,
-      borderWidth: 2.0,
-      padding: const EdgeInsets.all(11),
-      child: body,
-    );
-  }
-
-  Widget _sectionHeader(String title, double p, {Widget? trailing}) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 17,
-          decoration: BoxDecoration(
-            color: _led.accent,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _LedText(
-            title,
-            phase: p,
-            enabled: _ledEnabled,
-            baseColor: _led.accent,
-            colors: _led.colors,
-            isRainbow: _led.isRainbow,
-            fontSize: 14.5,
-          ),
-        ),
-        if (trailing != null) trailing,
-      ],
-    );
-  }
-
-  /// ================= PAGE 0/1: REMOTE PC (LIVE RUSTDESK ID & PASS) =================
-  Widget _buildRemotePcPage(double p) {
-    final q = _searchCtrl.text.trim().toLowerCase();
-    final rows = _devices
-        .where((d) =>
-            q.isEmpty ||
-            d.name.toLowerCase().contains(q) ||
-            d.id.toLowerCase().contains(q))
-        .toList();
-
-    return Consumer<ServerModel>(
-      builder: (context, model, _) {
-        final realId = model.serverId.text.trim();
-        final realPass = model.serverPasswd.text.trim();
-        final displayId = realId.isNotEmpty ? realId : 'Loading...';
-        final displayPass = realPass.isNotEmpty ? realPass : '------';
-
-        return Column(
-          children: [
-            _sectionHeader(
-              _tr['remote_title']!,
-              p,
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF064E3B).withOpacity(0.55),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF34D399), width: 1),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.circle, size: 7, color: Color(0xFF34D399)),
-                    SizedBox(width: 5),
-                    Text(
-                      'Ready',
-                      style: TextStyle(
-                        color: Color(0xFFA7F3D0),
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 7),
-            // Compact LED Box for REAL RustDesk User ID & Password
-            _LedFrame(
-              phase: (p + 0.05) % 1.0,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              bgColor: _theme.input,
-              staticBorder: _theme.border,
-              radius: 10,
-              borderWidth: 1.6,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              child: Row(
-                children: [
-                  Icon(Icons.computer_rounded, size: 14, color: _led.accent),
-                  const SizedBox(width: 6),
-                  const Text('ID:',
-                      style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 5),
-                  SelectableText(
-                    displayId,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'Consolas',
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  InkWell(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: realId));
-                      _showNitToast('បាន Copy ID: $realId');
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: Icon(Icons.copy_rounded,
-                          size: 13, color: _led.accent),
-                    ),
-                  ),
-                  Container(
-                    width: 1,
-                    height: 16,
-                    margin: const EdgeInsets.symmetric(horizontal: 12),
-                    color: _theme.border,
-                  ),
-                  Icon(Icons.lock_outline_rounded, size: 14, color: _led.accent),
-                  const SizedBox(width: 6),
-                  const Text('PASS:',
-                      style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 5),
-                  SelectableText(
-                    _showMyPass ? displayPass : '••••••',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'Consolas',
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  InkWell(
-                    onTap: () => setState(() => _showMyPass = !_showMyPass),
-                    child: Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: Icon(
-                        _showMyPass
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        size: 13,
-                        color: Colors.white60,
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () => bind.mainUpdateTemporaryPassword(),
-                    child: const Padding(
-                      padding: EdgeInsets.all(3),
-                      child: Icon(Icons.refresh_rounded,
-                          size: 13, color: Colors.white70),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: realPass));
-                      _showNitToast('បាន Copy Password!');
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: Icon(Icons.copy_rounded,
-                          size: 13, color: _led.accent),
-                    ),
-                  ),
-                  const Spacer(),
-                  _LedButton(
-                    text: 'Copy ID & Pass',
-                    icon: Icons.content_copy_rounded,
-                    phase: p,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    theme: _theme,
-                    accent: _led.accent,
-                    isRainbow: _led.isRainbow,
-                    height: 26,
-                    radius: 8,
-                    onTap: () {
-                      Clipboard.setData(
-                        ClipboardData(text: 'ID: $realId | Pass: $realPass'),
-                      );
-                      _showNitToast('✅ បាន Copy ID & Pass!');
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Feature checkboxes
-            _LedFrame(
-              phase: (p + 0.1) % 1.0,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              bgColor: _theme.cardAlt,
-              staticBorder: _theme.border,
-              radius: 12,
-              borderWidth: 1.6,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                children: [
-                  _ledCheck('Allow File', _allowFile,
-                      (v) => setState(() => _allowFile = v)),
-                  _ledCheck('Clipboard', _allowClipboard,
-                      (v) => setState(() => _allowClipboard = v)),
-                  _ledCheck('Audio', _allowAudio,
-                      (v) => setState(() => _allowAudio = v)),
-                  _ledCheck('Auto-Copy ID', _autoCopyId,
-                      (v) => setState(() => _autoCopyId = v)),
-                  const Spacer(),
-                  _LedButton(
-                    text: 'Set Password',
-                    icon: Icons.key_rounded,
-                    phase: p,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    theme: _theme,
-                    accent: _led.accent,
-                    isRainbow: _led.isRainbow,
-                    height: 26,
-                    onTap: () => setPasswordDialog(),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Device Table (empty until Connect/Add)
-            Expanded(
-              child: _LedFrame(
-                phase: (p + 0.3) % 1.0,
-                enabled: _ledEnabled,
-                colors: _led.colors,
-                bgColor: _theme.input,
-                staticBorder: _theme.border,
-                radius: 12,
-                borderWidth: 1.6,
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 7),
-                      color: _theme.navBg,
-                      child: Row(
-                        children: [
-                          const SizedBox(
-                              width: 40,
-                              child: Text('Use',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.bold))),
-                          const SizedBox(
-                              width: 40,
-                              child: Text('#',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.bold))),
-                          Expanded(
-                              flex: 3,
-                              child: Text('PC Name',
-                                  style: TextStyle(
-                                      color: _led.accent,
-                                      fontWeight: FontWeight.bold))),
-                          Expanded(
-                              flex: 2,
-                              child: Text('Status',
-                                  style: TextStyle(
-                                      color: _led.accent,
-                                      fontWeight: FontWeight.bold))),
-                          Expanded(
-                              flex: 2,
-                              child: Text('NIT Remote ID',
-                                  style: TextStyle(
-                                      color: _led.accent,
-                                      fontWeight: FontWeight.bold))),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: rows.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.devices_other_rounded,
-                                      size: 42,
-                                      color: _led.accent.withOpacity(0.5)),
-                                  const SizedBox(height: 6),
-                                  _LedText(
-                                    _tr['empty_title']!,
-                                    phase: p,
-                                    enabled: _ledEnabled,
-                                    baseColor: _led.accent,
-                                    colors: _led.colors,
-                                    isRainbow: _led.isRainbow,
-                                    fontSize: 13.5,
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(_tr['empty_sub']!,
-                                      style: const TextStyle(
-                                          color: Colors.white54, fontSize: 11.5)),
-                                ],
-                              ),
-                            )
-                          : ListView.separated(
-                              itemCount: rows.length,
-                              separatorBuilder: (_, __) =>
-                                  Divider(height: 1, color: _theme.border),
-                              itemBuilder: (ctx, i) {
-                                final d = rows[i];
-                                return InkWell(
-                                  onDoubleTap: () => _connectReal(d.id),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 7),
-                                    child: Row(
-                                      children: [
-                                        SizedBox(
-                                          width: 40,
-                                          child: Checkbox(
-                                            value: d.selected,
-                                            activeColor: _led.accent,
-                                            onChanged: (v) => setState(
-                                                () => d.selected = v ?? false),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                            width: 40, child: Text('${i + 1}')),
-                                        Expanded(
-                                            flex: 3,
-                                            child: Text(d.name,
-                                                style: const TextStyle(
-                                                    fontWeight:
-                                                        FontWeight.bold))),
-                                        Expanded(
-                                          flex: 2,
-                                          child: Text(
-                                            d.status,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF34D399),
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(flex: 2, child: Text(d.id)),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Bottom action buttons
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: _LedButton(
-                    text: '▶  ${_tr['connect']!} Remote PC',
-                    phase: p,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    theme: _theme,
-                    accent: _led.accent,
-                    isRainbow: _led.isRainbow,
-                    variant: 'hero',
-                    height: 38,
-                    radius: 10,
-                    onTap: () {
-                      if (_remoteIdCtrl.text.trim().isNotEmpty) {
-                        _connectReal(_remoteIdCtrl.text);
-                      } else {
-                        _openAddDialog();
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _LedButton(
-                    text: 'Delete',
-                    icon: Icons.delete_forever,
-                    phase: (p + 0.25) % 1.0,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    theme: _theme,
-                    accent: _led.accent,
-                    isRainbow: _led.isRainbow,
-                    variant: 'red',
-                    height: 38,
-                    radius: 10,
-                    onTap: () {
-                      final n = _devices.where((d) => d.selected).length;
-                      if (n == 0) {
-                        _showNitToast('សូមធីកជ្រើស PC ដែលចង់លុប!');
-                        return;
-                      }
-                      setState(() {
-                        _devices.removeWhere((d) => d.selected);
-                        _addLog('Removed $n PC(s).');
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _LedButton(
-                    text: 'Add PC',
-                    icon: Icons.add_circle_outline,
-                    phase: (p + 0.5) % 1.0,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    theme: _theme,
-                    accent: _led.accent,
-                    isRainbow: _led.isRainbow,
-                    variant: 'green',
-                    height: 38,
-                    radius: 10,
-                    onTap: _openAddDialog,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
+  /// ---- Top Header Bar (Logo + NIT REMOTE + [TG] [-] [X]) ----
+  Widget _buildTopBar(Color accent) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onPanStart: (_) {
+        try {
+          windowManager.startDragging();
+        } catch (_) {}
       },
-    );
-  }
-
-  Widget _ledCheck(String label, bool val, ValueChanged<bool> onChanged) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Checkbox(
-            value: val,
-            activeColor: _led.accent,
-            side: BorderSide(color: _led.accent, width: 1.4),
-            onChanged: (v) => onChanged(v ?? false),
-          ),
-          Text(label,
-              style: TextStyle(
-                  color: _led.accent,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11.5)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSettingsPage(double p) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader(
-          _tr['settings_title']!,
-          p,
-          trailing: _LedButton(
-            text: 'RustDesk Settings',
-            icon: Icons.open_in_new,
-            phase: p,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            theme: _theme,
-            accent: _led.accent,
-            isRainbow: _led.isRainbow,
-            height: 28,
-            onTap: DesktopTabPage.onAddSetting,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: _LedFrame(
-            phase: (p + 0.15) % 1.0,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            bgColor: _theme.cardAlt,
-            staticBorder: _theme.border,
-            radius: 12,
-            borderWidth: 1.7,
-            padding: const EdgeInsets.all(14),
-            child: ListView(
-              children: [
-                Row(
-                  children: [
-                    const SizedBox(
-                        width: 150,
-                        child: Text('Background Color:',
-                            style: TextStyle(fontWeight: FontWeight.bold))),
-                    Wrap(
-                      spacing: 9,
-                      children: List.generate(_kThemes.length, (i) {
-                        final sel = _themeIdx == i;
-                        return GestureDetector(
-                          onTap: () => setState(() => _themeIdx = i),
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: sel
-                                  ? Border.all(color: Colors.white, width: 2.5)
-                                  : null,
-                            ),
-                            padding: const EdgeInsets.all(3),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _kThemes[i].swatch,
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    const SizedBox(
-                        width: 150,
-                        child: Text('LED Light Color:',
-                            style: TextStyle(fontWeight: FontWeight.bold))),
-                    Wrap(
-                      spacing: 9,
-                      children: List.generate(_kLedPresets.length, (i) {
-                        final sel = _ledIdx == i;
-                        final lp = _kLedPresets[i];
-                        return GestureDetector(
-                          onTap: () => setState(() => _ledIdx = i),
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: sel
-                                  ? Border.all(color: Colors.white, width: 2.5)
-                                  : null,
-                            ),
-                            padding: const EdgeInsets.all(3),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: lp.isRainbow
-                                    ? SweepGradient(colors: lp.colors)
-                                    : null,
-                                color: lp.isRainbow ? null : lp.accent,
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SwitchListTile(
-                  title: Text('Enable Running LED Border & Text Light',
-                      style: TextStyle(
-                          color: _led.accent, fontWeight: FontWeight.bold)),
-                  activeColor: _led.accent,
-                  value: _ledEnabled,
-                  onChanged: (v) {
-                    setState(() => _ledEnabled = v);
-                    if (v) {
-                      _ledCtrl.repeat();
-                    } else {
-                      _ledCtrl.stop();
-                    }
-                  },
-                ),
-                Row(
-                  children: [
-                    const SizedBox(
-                        width: 150,
-                        child: Text('LED Speed:',
-                            style: TextStyle(fontWeight: FontWeight.bold))),
-                    Expanded(
-                      child: Slider(
-                        min: 1,
-                        max: 12,
-                        divisions: 11,
-                        activeColor: _led.accent,
-                        value: _ledSpeed,
-                        onChanged: _updateLedSpeed,
-                      ),
-                    ),
-                    Text('${_ledSpeed.round()}x',
-                        style: TextStyle(
-                            color: _led.accent, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: _LedButton(
-            text: _tr['apply_save']!,
-            icon: Icons.save_rounded,
-            phase: p,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            theme: _theme,
-            accent: _led.accent,
-            isRainbow: _led.isRainbow,
-            variant: 'hero',
-            height: 38,
-            radius: 10,
-            onTap: () {
-              _addLog('Applied theme ${_theme.name} / LED ${_led.name}');
-              _showNitToast('✅ បានអនុវត្ត និង រក្សាទុក!');
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLogsPage(double p) {
-    return Column(
-      children: [
-        _sectionHeader(
-          _tr['logs_title']!,
-          p,
-          trailing: _LedButton(
-            text: _tr['clear']!,
-            phase: p,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            theme: _theme,
-            accent: _led.accent,
-            isRainbow: _led.isRainbow,
-            height: 28,
-            onTap: () => setState(() => _logs.clear()),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Expanded(
-          child: _LedFrame(
-            phase: (p + 0.2) % 1.0,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            bgColor: _theme.input,
-            staticBorder: _theme.border,
-            radius: 12,
-            borderWidth: 1.7,
-            padding: const EdgeInsets.all(12),
-            child: _logs.isEmpty
-                ? const Center(
-                    child: Text('No logs yet.',
-                        style: TextStyle(color: Colors.white54)))
-                : ListView.separated(
-                    itemCount: _logs.length,
-                    separatorBuilder: (_, __) => Divider(
-                        height: 8, color: _theme.border.withOpacity(0.5)),
-                    itemBuilder: (ctx, i) => Text(
-                      '[${_logs[i].time}]  ${_logs[i].msg}',
-                      style: const TextStyle(
-                          fontFamily: 'Consolas',
-                          fontSize: 12,
-                          color: Colors.white70),
-                    ),
-                  ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAboutPage(double p) {
-    return Column(
-      children: [
-        Expanded(
-          flex: 5,
-          child: _LedFrame(
-            phase: p,
-            enabled: _ledEnabled,
-            colors: _led.colors,
-            bgColor: _theme.input,
-            staticBorder: _theme.border,
-            radius: 12,
-            borderWidth: 2.0,
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _LedLogo(
-                    size: 100,
-                    phase: p,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    accent: _led.accent,
-                  ),
-                  const SizedBox(height: 10),
-                  _NitBrandTitle(
-                    phase: p,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    accent: _led.accent,
-                    isRainbow: _led.isRainbow,
-                    size: 24,
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'All-in-One Remote PC Support Tool for Online Game Shops',
-                    style: TextStyle(color: Colors.white70, fontSize: 12.5),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        _LedFrame(
-          phase: (p + 0.25) % 1.0,
-          enabled: _ledEnabled,
-          colors: _led.colors,
-          bgColor: _theme.cardAlt,
-          staticBorder: _theme.border,
-          radius: 12,
-          borderWidth: 1.7,
-          padding: const EdgeInsets.all(12),
-          child: Column(
+      child: SizedBox(
+        height: 54,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
             children: [
-              _LedText(
-                _tr['chat_admin']!,
-                phase: p,
-                enabled: _ledEnabled,
-                baseColor: _led.accent,
-                colors: _led.colors,
-                isRainbow: _led.isRainbow,
-                fontSize: 13.5,
-                align: TextAlign.center,
+              // Frameless logo (matching Imgui_Ui.py)
+              SizedBox(
+                width: 40,
+                height: 40,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/logo.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => FittedBox(
+                      fit: BoxFit.contain,
+                      child: loadLogo(),
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: _LedButton(
-                      text: 'Telegram',
-                      icon: Icons.send_rounded,
-                      iconColor: const Color(0xFF229ED9),
-                      phase: p,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      height: 36,
-                      onTap: () => _openExternalUrl(
-                          _kAdminLinks['telegram']!, 'Telegram'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _LedButton(
-                      text: 'TikTok',
-                      icon: Icons.music_note_rounded,
-                      iconColor: const Color(0xFF25F4EE),
-                      phase: (p + 0.2) % 1.0,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      height: 36,
-                      onTap: () =>
-                          _openExternalUrl(_kAdminLinks['tiktok']!, 'TikTok'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _LedButton(
-                      text: 'YouTube',
-                      icon: Icons.play_arrow_rounded,
-                      iconColor: const Color(0xFFFF0000),
-                      phase: (p + 0.4) % 1.0,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      height: 36,
-                      onTap: () =>
-                          _openExternalUrl(_kAdminLinks['youtube']!, 'YouTube'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _LedButton(
-                      text: 'Facebook',
-                      icon: Icons.facebook_rounded,
-                      iconColor: const Color(0xFF1877F2),
-                      phase: (p + 0.6) % 1.0,
-                      enabled: _ledEnabled,
-                      colors: _led.colors,
-                      theme: _theme,
-                      accent: _led.accent,
-                      isRainbow: _led.isRainbow,
-                      height: 36,
-                      onTap: () => _openExternalUrl(
-                          _kAdminLinks['facebook']!, 'Facebook'),
-                    ),
-                  ),
-                ],
+              const SizedBox(width: 9),
+              const Text(
+                'NIT ',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.6,
+                ),
+              ),
+              Text(
+                'REMOTE',
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.6,
+                ),
+              ),
+              const Spacer(),
+              // Telegram icon button
+              _topIconBtn(
+                accent: accent,
+                icon: Icons.send_rounded,
+                iconColor: const Color(0xFF38B8FF),
+                hoverBg: const Color(0xFF147AE0),
+                onTap: () => _openUrl(_kAdminLinks['telegram']!, 'Telegram'),
+              ),
+              const SizedBox(width: 5),
+              // Minimize [-]
+              _topIconBtn(
+                accent: accent,
+                icon: Icons.remove_rounded,
+                iconColor: Colors.white,
+                hoverBg: accent.withOpacity(0.35),
+                onTap: () {
+                  try {
+                    windowManager.minimize();
+                  } catch (_) {}
+                },
+              ),
+              const SizedBox(width: 5),
+              // Close [X]
+              _topIconBtn(
+                accent: const Color(0xFFF2475C),
+                icon: Icons.close_rounded,
+                iconColor: Colors.white,
+                hoverBg: const Color(0xFFBF2438),
+                onTap: () {
+                  try {
+                    windowManager.close();
+                  } catch (_) {
+                    exit(0);
+                  }
+                },
               ),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildDownloadPage(double p) {
-    final items = [
-      (
-        'Windows 64-bit (.exe)',
-        'សម្រាប់កុំព្យូទ័រ Windows 10 / 11 (Intel / AMD)',
-        Icons.window,
-        'windows'
+  Widget _topIconBtn({
+    required Color accent,
+    required IconData icon,
+    required Color iconColor,
+    required Color hoverBg,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(5),
+      hoverColor: hoverBg,
+      child: Container(
+        width: 30,
+        height: 27,
+        decoration: BoxDecoration(
+          color: const Color(0xFF0F141F),
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(color: Colors.white24, width: 1.0),
+        ),
+        child: Icon(icon, size: 15, color: iconColor),
       ),
-      ('Android App (.apk)', 'សម្រាប់ទូរសព្ទ Android', Icons.android, 'android'),
-      ('Portable Zip', 'បើកប្រើភ្លាមមិនបាច់ Install', Icons.folder_zip, 'portable'),
-    ];
-    return Column(
-      children: [
-        _sectionHeader('Download NIT Remote V1', p),
-        const SizedBox(height: 10),
-        Expanded(
-          child: ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (ctx, i) => _LedFrame(
-              phase: (p + i * 0.2) % 1.0,
-              enabled: _ledEnabled,
-              colors: _led.colors,
-              bgColor: _theme.cardAlt,
-              staticBorder: _theme.border,
-              radius: 12,
-              borderWidth: 1.7,
-              padding: const EdgeInsets.all(14),
-              child: Row(
+    );
+  }
+
+  /// ---- Top Status Card (106px height, matching Imgui_Ui.py) ----
+  Widget _buildStatusCard(Color accent, ServerModel model) {
+    final realId = model.serverId.text.trim();
+    final realPass = model.serverPasswd.text.trim();
+    final idText = realId.isNotEmpty ? realId : 'Loading...';
+    final passText = realPass.isNotEmpty ? realPass : '------';
+    final ready = realId.isNotEmpty;
+
+    return _cardBox(
+      height: 106,
+      padding: const EdgeInsets.all(9),
+      child: Row(
+        children: [
+          // Left square logo box
+          Container(
+            width: 84,
+            height: 86,
+            decoration: BoxDecoration(
+              color: const Color(0xFF080D17),
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: accent.withOpacity(0.92), width: 1.5),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Image.asset(
+              'assets/logo.png',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => FittedBox(
+                fit: BoxFit.contain,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: loadLogo(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 11),
+          // Center 3 rows (ID / PASS / Status)
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _statusRow(
+                  accent: accent,
+                  icon: Icons.memory_rounded,
+                  label: 'ID:',
+                  pill: Row(
+                    children: [
+                      Expanded(
+                        child: SelectableText(
+                          idText,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: 'Consolas',
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: realId));
+                          _showNitToast('Copied ID: $realId');
+                        },
+                        child: Icon(Icons.copy_rounded, size: 12.5, color: accent),
+                      ),
+                    ],
+                  ),
+                ),
+                _statusRow(
+                  accent: accent,
+                  icon: Icons.lock_outline_rounded,
+                  label: 'Pass:',
+                  pill: Row(
+                    children: [
+                      Expanded(
+                        child: SelectableText(
+                          _showPass ? passText : '••••••',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: 'Consolas',
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () => setState(() => _showPass = !_showPass),
+                        child: Icon(
+                          _showPass
+                              ? Icons.visibility_off_rounded
+                              : Icons.visibility_rounded,
+                          size: 12.5,
+                          color: Colors.white60,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      InkWell(
+                        onTap: () => bind.mainUpdateTemporaryPassword(),
+                        child: const Icon(Icons.refresh_rounded,
+                            size: 12.5, color: Colors.white70),
+                      ),
+                      const SizedBox(width: 5),
+                      InkWell(
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: realPass));
+                          _showNitToast('Copied Password!');
+                        },
+                        child: Icon(Icons.copy_rounded, size: 12.5, color: accent),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: [
+                    Icon(Icons.dns_rounded, size: 13, color: accent),
+                    const SizedBox(width: 6),
+                    const SizedBox(
+                      width: 52,
+                      child: Text(
+                        'Status:',
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ready
+                            ? const Color(0xFF3DE670)
+                            : const Color(0xFFFAB83D),
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      ready ? 'Ready' : 'Connecting',
+                      style: TextStyle(
+                        color: ready
+                            ? const Color(0xFF3DE670)
+                            : const Color(0xFFFAB83D),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          // Right badge box (VIP / Key quick button)
+          InkWell(
+            onTap: _openKeyDialog,
+            borderRadius: BorderRadius.circular(9),
+            child: Container(
+              width: 86,
+              height: 86,
+              decoration: BoxDecoration(
+                color: const Color(0xFF080D17),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: accent.withOpacity(0.85), width: 1.4),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(items[i].$3, color: _led.accent, size: 28),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(items[i].$1,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 13.5)),
-                        Text(items[i].$2,
-                            style: const TextStyle(
-                                color: Colors.white60, fontSize: 11.5)),
-                      ],
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: accent.withOpacity(0.18),
+                      border: Border.all(color: accent, width: 1.4),
+                    ),
+                    child: Icon(
+                      _licenseActive
+                          ? Icons.verified_rounded
+                          : Icons.vpn_key_rounded,
+                      color: _licenseActive
+                          ? const Color(0xFF3DE670)
+                          : const Color(0xFFFACC15),
+                      size: 20,
                     ),
                   ),
-                  _LedButton(
-                    text: 'Download',
-                    icon: Icons.download_rounded,
-                    phase: p,
-                    enabled: _ledEnabled,
-                    colors: _led.colors,
-                    theme: _theme,
-                    accent: _led.accent,
-                    isRainbow: _led.isRainbow,
-                    variant: 'hero',
-                    onTap: () => _openExternalUrl(
-                        _kDownloadLinks[items[i].$4]!, items[i].$1),
+                  const SizedBox(height: 6),
+                  Text(
+                    _licenseActive ? 'VIP ON' : 'LOGIN KEY',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.4,
+                    ),
                   ),
                 ],
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusRow({
+    required Color accent,
+    required IconData icon,
+    required String label,
+    required Widget pill,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: 13, color: accent),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 52,
+          child: Text(label,
+              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        ),
+        Expanded(
+          child: Container(
+            height: 24,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF05080D),
+              borderRadius: BorderRadius.circular(5),
+              border: Border.all(color: accent.withOpacity(0.45), width: 1.0),
+            ),
+            child: pill,
+          ),
         ),
       ],
+    );
+  }
+
+  /// ---- Main Body Area (Switches via Bottom Docked Tab Bar) ----
+  Widget _buildBody(Color accent, ServerModel model) {
+    switch (_page) {
+      case 1:
+        return _buildDevicesTab(accent);
+      case 2:
+        return _buildDownloadsLinksTab(accent);
+      case 3:
+        return _buildSettingsTab(accent);
+      case 4:
+        return _buildActivityTab(accent);
+      case 0:
+      default:
+        return _buildHomeTab(accent);
+    }
+  }
+
+  /// ---- TAB 0: HOME (EXACT Imgui_Ui.py LAYOUT!) ----
+  Widget _buildHomeTab(Color accent) {
+    final visibleLogs = _logs.length > 5
+        ? _logs.sublist(_logs.length - 5)
+        : _logs;
+    return Column(
+      children: [
+        // Logs card (exact Imgui_Ui.py style)
+        Expanded(
+          child: _cardBox(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 8, 10, 6),
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Logs',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      for (int i = 0; i < 3; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Transform.rotate(
+                            angle: 0.45,
+                            child: Container(
+                              width: 3,
+                              height: 12,
+                              color: accent,
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: () {
+                          setState(() => _logs.clear());
+                          _showNitToast('Logs cleared');
+                        },
+                        borderRadius: BorderRadius.circular(5),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF141C29),
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(color: Colors.white24),
+                          ),
+                          child: const Text(
+                            'Clear',
+                            style: TextStyle(color: Colors.white, fontSize: 11),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  height: 1,
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  color: accent.withOpacity(0.45),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8),
+                    child: visibleLogs.isEmpty
+                        ? const Align(
+                            alignment: Alignment.topLeft,
+                            child: Text(
+                              '> [OK] Engine ready',
+                              style: TextStyle(
+                                color: Color(0xFF3DE670),
+                                fontSize: 11.5,
+                                fontFamily: 'Consolas',
+                              ),
+                            ),
+                          )
+                        : ListView.builder(
+                            itemCount: visibleLogs.length,
+                            itemBuilder: (ctx, i) {
+                              final item = visibleLogs[i];
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  '> ${item.msg}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: item.ok
+                                        ? const Color(0xFF3DE670)
+                                        : accent,
+                                    fontSize: 11.5,
+                                    fontFamily: 'Consolas',
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        // Customer Remote ID Input Box
+        _darkInput(
+          _remoteIdCtrl,
+          'Enter customer Remote ID (e.g. 453 128 212)...',
+          onSubmitted: (v) => _connectReal(v),
+        ),
+        const SizedBox(height: 10),
+        // Big Primary Action Button (exact >>> START OPTIMIZER <<< style)
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: accent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
+              ),
+              elevation: 0,
+            ),
+            onPressed: () {
+              if (_remoteIdCtrl.text.trim().isNotEmpty) {
+                _connectReal(_remoteIdCtrl.text);
+              } else {
+                _openAddPcDialog();
+              }
+            },
+            child: const Text(
+              '>>>   CONNECT REMOTE PC   <<<',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        // 2-column compact action cards (matching Gaming Tweaks / Boost Priority)
+        Row(
+          children: [
+            Expanded(
+              child: _dashActionCard(
+                accent: accent,
+                icon: Icons.vpn_key_rounded,
+                title: 'Log in Key',
+                subtitle: _licenseActive ? _licenseStatus : 'Firebase API Key',
+                onTap: _openKeyDialog,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _dashActionCard(
+                accent: accent,
+                icon: Icons.password_rounded,
+                title: 'Set Password',
+                subtitle: 'Permanent password',
+                onTap: () => setPasswordDialog(),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        // Full-width compact action card (matching Clean QML Cache)
+        _dashActionCard(
+          accent: accent,
+          icon: Icons.tune_rounded,
+          title: 'RustDesk Settings',
+          subtitle: 'Network server, audio, display & security settings',
+          onTap: DesktopTabPage.onAddSetting,
+        ),
+      ],
+    );
+  }
+
+  Widget _dashActionCard({
+    required Color accent,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: const Color(0xFF090B11),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: accent.withOpacity(0.62), width: 1.0),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accent.withOpacity(0.20),
+                border: Border.all(color: accent, width: 1.3),
+              ),
+              child: Icon(icon, size: 16, color: accent),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white54, fontSize: 10.5),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: accent, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// ---- TAB 1: DEVICES (EMPTY UNTIL CONNECT/ADD) ----
+  Widget _buildDevicesTab(Color accent) {
+    return _cardBox(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text('Connected Devices',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800)),
+              const Spacer(),
+              InkWell(
+                onTap: _openAddPcDialog,
+                borderRadius: BorderRadius.circular(6),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Text('+ Add PC',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: _devices.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.devices_other_rounded,
+                            size: 40, color: accent.withOpacity(0.5)),
+                        const SizedBox(height: 6),
+                        const Text('No Remote PC connected yet',
+                            style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        const Text('Click + Add PC or connect from Home',
+                            style:
+                                TextStyle(color: Colors.white38, fontSize: 11)),
+                      ],
+                    ),
+                  )
+                : ListView.separated(
+                    itemCount: _devices.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (ctx, i) {
+                      final d = _devices[i];
+                      return InkWell(
+                        onDoubleTap: () => _connectReal(d.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0A0F1A),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: accent.withOpacity(0.45), width: 1.0),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.computer_rounded,
+                                  color: accent, size: 18),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(d.name,
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12.5)),
+                                    Text(d.id,
+                                        style: const TextStyle(
+                                            color: Colors.white54,
+                                            fontSize: 11,
+                                            fontFamily: 'Consolas')),
+                                  ],
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () => _connectReal(d.id),
+                                child: Icon(Icons.bolt_rounded,
+                                    color: accent, size: 20),
+                              ),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                onTap: () =>
+                                    setState(() => _devices.removeAt(i)),
+                                child: const Icon(Icons.delete_outline,
+                                    color: Color(0xFFF87171), size: 18),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// ---- TAB 2: DOWNLOADS & ADMIN SOCIAL LINKS ----
+  Widget _buildDownloadsLinksTab(Color accent) {
+    return _cardBox(
+      padding: const EdgeInsets.all(12),
+      child: ListView(
+        children: [
+          const Text('Download NIT Remote V1',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          _dashActionCard(
+            accent: accent,
+            icon: Icons.window,
+            title: 'Windows 64-bit (.exe)',
+            subtitle: 'Windows 10 / 11 (Intel / AMD)',
+            onTap: () =>
+                _openUrl(_kDownloadLinks['windows']!, 'Windows 64-bit'),
+          ),
+          const SizedBox(height: 8),
+          _dashActionCard(
+            accent: accent,
+            icon: Icons.android,
+            title: 'Android App (.apk)',
+            subtitle: 'Mobile remote control',
+            onTap: () => _openUrl(_kDownloadLinks['android']!, 'Android App'),
+          ),
+          const SizedBox(height: 8),
+          _dashActionCard(
+            accent: accent,
+            icon: Icons.folder_zip,
+            title: 'Portable Zip',
+            subtitle: 'Run without install',
+            onTap: () => _openUrl(_kDownloadLinks['portable']!, 'Portable Zip'),
+          ),
+          const SizedBox(height: 14),
+          const Text('Admin Contact',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _socialMini(accent, 'Telegram', Icons.send_rounded,
+                    const Color(0xFF229ED9), _kAdminLinks['telegram']!),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _socialMini(accent, 'TikTok', Icons.music_note_rounded,
+                    const Color(0xFF25F4EE), _kAdminLinks['tiktok']!),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _socialMini(accent, 'YouTube', Icons.play_arrow_rounded,
+                    const Color(0xFFFF3333), _kAdminLinks['youtube']!),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _socialMini(accent, 'Facebook', Icons.facebook_rounded,
+                    const Color(0xFF1877F2), _kAdminLinks['facebook']!),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _socialMini(
+      Color accent, String label, IconData icon, Color ic, String url) {
+    return InkWell(
+      onTap: () => _openUrl(url, label),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        height: 40,
+        decoration: BoxDecoration(
+          color: const Color(0xFF0A0F1A),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: accent.withOpacity(0.55)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: ic, size: 17),
+            const SizedBox(width: 6),
+            Text(label,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// ---- TAB 3: PERSONALIZE / SETTINGS (MATCHING Imgui_Ui.py) ----
+  Widget _buildSettingsTab(Color accent) {
+    return _cardBox(
+      padding: const EdgeInsets.all(14),
+      child: ListView(
+        children: [
+          const Text('Personalize',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          Text('Panel Color',
+              style: TextStyle(
+                  color: accent, fontSize: 13, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Row(
+            children: _kPresets.map((p) {
+              final sel = !_rainbow && _themeColor.value == p.color.value;
+              return Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      _themeColor = p.color;
+                      _rainbow = false;
+                    });
+                    _showNitToast('Theme color: ${p.name}');
+                  },
+                  borderRadius: BorderRadius.circular(6),
+                  child: Container(
+                    width: 44,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: p.color,
+                      borderRadius: BorderRadius.circular(6),
+                      border: sel
+                          ? Border.all(color: Colors.white, width: 2.2)
+                          : null,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 14),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Animated Rainbow Accent',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600)),
+            activeColor: accent,
+            value: _rainbow,
+            onChanged: (v) => setState(() => _rainbow = v),
+          ),
+          Row(
+            children: [
+              const Text('Sweep Speed:',
+                  style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Expanded(
+                child: Slider(
+                  min: 0.1,
+                  max: 1.0,
+                  activeColor: accent,
+                  value: _animSpeed,
+                  onChanged: (v) {
+                    setState(() => _animSpeed = v);
+                    final ms = (1100 / math.max(0.1, v)).round().clamp(900, 6000);
+                    _sweepCtrl.duration = Duration(milliseconds: ms);
+                    _sweepCtrl.repeat();
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _dashActionCard(
+            accent: accent,
+            icon: Icons.password_rounded,
+            title: 'Set Permanent Password',
+            subtitle: 'Configure unattended password',
+            onTap: () => setPasswordDialog(),
+          ),
+          const SizedBox(height: 8),
+          _dashActionCard(
+            accent: accent,
+            icon: Icons.tune_rounded,
+            title: 'RustDesk Full Settings',
+            subtitle: 'ID server, relay, codec & permissions',
+            onTap: DesktopTabPage.onAddSetting,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// ---- TAB 4: ACTIVITY LOGS ----
+  Widget _buildActivityTab(Color accent) {
+    return _cardBox(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Text('Activity',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800)),
+              const Spacer(),
+              TextButton(
+                onPressed: () => setState(() => _logs.clear()),
+                child: Text('Clear', style: TextStyle(color: accent)),
+              ),
+            ],
+          ),
+          Expanded(
+            child: _logs.isEmpty
+                ? const Center(
+                    child: Text('No activity yet.',
+                        style: TextStyle(color: Colors.white38)))
+                : ListView.builder(
+                    itemCount: _logs.length,
+                    itemBuilder: (ctx, i) {
+                      final item = _logs[_logs.length - 1 - i];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Text(
+                          item.msg,
+                          style: TextStyle(
+                            color: item.ok
+                                ? const Color(0xFF3DE670)
+                                : Colors.white70,
+                            fontSize: 12,
+                            fontFamily: 'Consolas',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// ---- Full-Width Bottom Docked Tab Bar (5 icons, matching Imgui_Ui.py) ----
+  Widget _buildBottomDock(Color accent) {
+    final icons = [
+      Icons.grid_view_rounded,
+      Icons.people_alt_rounded,
+      Icons.download_rounded,
+      Icons.settings_rounded,
+      Icons.format_list_bulleted_rounded,
+    ];
+    return _cardBox(
+      height: 46,
+      radius: 10,
+      child: Row(
+        children: List.generate(icons.length, (i) {
+          final sel = _page == i;
+          return Expanded(
+            child: InkWell(
+              onTap: () => setState(() => _page = i),
+              borderRadius: BorderRadius.circular(7),
+              child: Container(
+                margin: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: sel ? accent.withOpacity(0.24) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(7),
+                  border: sel
+                      ? Border.all(color: accent, width: 1.4)
+                      : null,
+                ),
+                child: Icon(
+                  icons[i],
+                  size: 20,
+                  color: sel ? Colors.white : Colors.white54,
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
     );
   }
 }
