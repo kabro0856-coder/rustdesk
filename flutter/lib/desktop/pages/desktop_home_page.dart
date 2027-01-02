@@ -343,6 +343,49 @@ class DesktopHomePage extends StatefulWidget {
   State<DesktopHomePage> createState() => _DesktopHomePageState();
 }
 
+class _MouseGlowPainter extends CustomPainter {
+  final Offset? pos;
+  final Color color;
+
+  _MouseGlowPainter({required this.pos, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = pos;
+    if (p == null) return;
+
+    // Soft outer radial blue glow
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          color.withOpacity(0.32),
+          color.withOpacity(0.10),
+          color.withOpacity(0.0),
+        ],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(Rect.fromCircle(center: p, radius: 28));
+    canvas.drawCircle(p, 28, glowPaint);
+
+    // Small crisp blue ring following the cursor
+    final ringPaint = Paint()
+      ..color = color.withOpacity(0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    canvas.drawCircle(p, 11, ringPaint);
+
+    // Subtle inner bright dot
+    final dotPaint = Paint()
+      ..color = Colors.white.withOpacity(0.75)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(p, 2.0, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MouseGlowPainter oldDelegate) {
+    return oldDelegate.pos != pos || oldDelegate.color != color;
+  }
+}
+
 class _DesktopHomePageState extends State<DesktopHomePage>
     with
         AutomaticKeepAliveClientMixin,
@@ -381,8 +424,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   String _licenseStatus = '';
   String _licenseExpiresAt = '';
 
+  // Cursor glow tracking
+  Offset? _cursorPos;
+
   // Remote PC state
   final TextEditingController _remoteIdCtrl = TextEditingController();
+  final TextEditingController _remotePassCtrl = TextEditingController();
+  bool _showRemotePass = false;
   final List<_RemoteDevice> _devices = [];
   final List<_LogItem> _logs = [
     _LogItem('[OK] Engine ready', ok: true),
@@ -459,8 +507,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       }
       _remoteIdCtrl.clear();
     });
+    final enteredPass = _remotePassCtrl.text.trim();
+    if (enteredPass.isNotEmpty) {
+      await Clipboard.setData(ClipboardData(text: enteredPass));
+      _addLog('[OK] Password copied for quick paste', ok: true);
+      _remotePassCtrl.clear();
+    }
     _addLog('[*] Connecting to $id...', ok: false);
-    _showNitToast('Connecting to $id...');
+    _showNitToast(enteredPass.isNotEmpty
+        ? 'Connecting to $id... (Pass copied)'
+        : 'Connecting to $id...');
     await connectMainDesktop(
       cleanId,
       isFileTransfer: false,
@@ -638,6 +694,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     _sweepCtrl.dispose();
     _toastTimer?.cancel();
     _remoteIdCtrl.dispose();
+    _remotePassCtrl.dispose();
     _uniLinksSubscription?.cancel();
     Get.delete<RxBool>(tag: 'stop-service');
     _updateTimer?.cancel();
@@ -981,14 +1038,25 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       use: canBeBlocked,
       child: ChangeNotifierProvider.value(
         value: gFFI.serverModel,
-        child: Scaffold(
-          backgroundColor: const Color(0xFF05060A),
-          body: AnimatedBuilder(
-            animation: _sweepCtrl,
-            builder: (context, _) {
-              final accent = _accent;
-              return Stack(
-                children: [
+        child: Theme(
+          data: Theme.of(context).copyWith(
+            textTheme: Theme.of(context).textTheme.apply(
+                  fontFamily: 'LegendaryBrush',
+                ),
+          ),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(fontFamily: 'LegendaryBrush'),
+            child: Scaffold(
+              backgroundColor: const Color(0xFF05060A),
+              body: MouseRegion(
+                onHover: (e) => setState(() => _cursorPos = e.localPosition),
+                onExit: (_) => setState(() => _cursorPos = null),
+                child: AnimatedBuilder(
+                  animation: _sweepCtrl,
+                  builder: (context, _) {
+                    final accent = _accent;
+                    return Stack(
+                      children: [
                   Container(
                     key: _childKey,
                     decoration: BoxDecoration(
@@ -1031,12 +1099,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                     return Column(
                                       children: [
                                         _buildStatusCard(accent, model),
-                                        const SizedBox(height: 10),
+                                        const SizedBox(height: 8),
                                         Expanded(
                                           child: _buildBody(accent, model),
                                         ),
-                                        const SizedBox(height: 10),
+                                        const SizedBox(height: 8),
                                         _buildBottomDock(accent),
+                                        const SizedBox(height: 6),
+                                        _buildFooterBar(accent),
                                       ],
                                     );
                                   },
@@ -1092,16 +1162,29 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         ),
                       ),
                     ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _MouseGlowPainter(
+                          pos: _cursorPos,
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               );
             },
+          ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  /// ---- Top Header Bar (Logo + NIT REMOTE + [TG] [-] [X]) ----
+  /// ---- Top Header Bar (Logo + BENNIT HEX REMOTE + [TG] [-] [X]) ----
   Widget _buildTopBar(Color accent) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -1134,21 +1217,23 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               ),
               const SizedBox(width: 9),
               const Text(
-                'NIT ',
+                'BENNIT ',
                 style: TextStyle(
+                  fontFamily: 'LegendaryBrush',
                   color: Colors.white,
-                  fontSize: 26,
+                  fontSize: 22,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 0.6,
+                  letterSpacing: 0.8,
                 ),
               ),
               Text(
-                'REMOTE',
+                'HEX REMOTE',
                 style: TextStyle(
+                  fontFamily: 'LegendaryBrush',
                   color: accent,
-                  fontSize: 26,
+                  fontSize: 22,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 0.6,
+                  letterSpacing: 0.8,
                 ),
               ),
               const Spacer(),
@@ -1577,18 +1662,171 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             ),
           ),
         ),
-        const SizedBox(height: 10),
-        // Customer Remote ID Input Box
-        _darkInput(
-          _remoteIdCtrl,
-          'Enter customer Remote ID (e.g. 453 128 212)...',
-          onSubmitted: (v) => _connectReal(v),
+        const SizedBox(height: 8),
+        // 2-column clean Remote ID & Password cards (BENNIT HEX DLL style)
+        Row(
+          children: [
+            Expanded(
+              child: _cardBox(
+                padding: const EdgeInsets.fromLTRB(10, 7, 8, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.computer_rounded, size: 13, color: accent),
+                        const SizedBox(width: 5),
+                        const Text(
+                          'Remote ID',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Spacer(),
+                        InkWell(
+                          onTap: () async {
+                            final d = await Clipboard.getData('text/plain');
+                            if (d?.text != null && d!.text!.trim().isNotEmpty) {
+                              _remoteIdCtrl.text = d.text!.trim();
+                              _showNitToast('ID pasted');
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(4),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF141C29),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                  color: accent.withOpacity(0.45), width: 0.9),
+                            ),
+                            child: const Text(
+                              'Paste',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 9.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF04060A),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: accent.withOpacity(0.48),
+                          width: 1.0,
+                        ),
+                      ),
+                      child: TextField(
+                        controller: _remoteIdCtrl,
+                        onSubmitted: (v) => _connectReal(v),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: '453 128 212',
+                          hintStyle:
+                              TextStyle(color: Colors.white30, fontSize: 11.5),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 7),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _cardBox(
+                padding: const EdgeInsets.fromLTRB(10, 7, 8, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.lock_rounded, size: 13, color: accent),
+                        const SizedBox(width: 5),
+                        const Text(
+                          'Password',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Spacer(),
+                        InkWell(
+                          onTap: () => setState(
+                              () => _showRemotePass = !_showRemotePass),
+                          child: Icon(
+                            _showRemotePass
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded,
+                            size: 14,
+                            color: Colors.white60,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF04060A),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: accent.withOpacity(0.48),
+                          width: 1.0,
+                        ),
+                      ),
+                      child: TextField(
+                        controller: _remotePassCtrl,
+                        obscureText: !_showRemotePass,
+                        onSubmitted: (_) {
+                          if (_remoteIdCtrl.text.trim().isNotEmpty) {
+                            _connectReal(_remoteIdCtrl.text);
+                          }
+                        },
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: 'Customer pass...',
+                          hintStyle:
+                              TextStyle(color: Colors.white30, fontSize: 11.5),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 7),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        // Big Primary Action Button (exact >>> START OPTIMIZER <<< style)
+        const SizedBox(height: 8),
+        // Big Primary Action Button (exact >>> START OPTIMIZER / INJECT DLL <<< style)
         SizedBox(
           width: double.infinity,
-          height: 48,
+          height: 44,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: accent,
@@ -1608,14 +1846,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             child: const Text(
               '>>>   CONNECT REMOTE PC   <<<',
               style: TextStyle(
+                fontFamily: 'LegendaryBrush',
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
+                letterSpacing: 0.9,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         // 2-column compact action cards (matching Gaming Tweaks / Boost Priority)
         Row(
           children: [
@@ -1640,7 +1879,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         // Full-width compact action card (matching Clean QML Cache)
         _dashActionCard(
           accent: accent,
@@ -1837,7 +2076,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       padding: const EdgeInsets.all(12),
       child: ListView(
         children: [
-          const Text('Download NIT Remote V1',
+          const Text('Download BENNIT HEX REMOTE v1.0',
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 15,
@@ -2092,7 +2331,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       Icons.format_list_bulleted_rounded,
     ];
     return _cardBox(
-      height: 46,
+      height: 40,
       radius: 10,
       child: Row(
         children: List.generate(icons.length, (i) {
@@ -2119,6 +2358,63 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             ),
           );
         }),
+      ),
+    );
+  }
+
+  /// ---- Footer Bar (BENNIT HEX REMOTE v1.0 | Made by BENNIT HEX) ----
+  Widget _buildFooterBar(Color accent) {
+    return _cardBox(
+      height: 30,
+      radius: 8,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 16,
+            height: 16,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.asset(
+                'assets/logo.png',
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => FittedBox(
+                  fit: BoxFit.contain,
+                  child: loadLogo(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 7),
+          const Text(
+            'BENNIT HEX REMOTE v1.0',
+            style: TextStyle(
+              fontFamily: 'LegendaryBrush',
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const Spacer(),
+          const Text(
+            'Made by ',
+            style: TextStyle(
+              color: Colors.white60,
+              fontSize: 10.5,
+            ),
+          ),
+          Text(
+            'BENNIT HEX',
+            style: TextStyle(
+              fontFamily: 'LegendaryBrush',
+              color: accent,
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
       ),
     );
   }
