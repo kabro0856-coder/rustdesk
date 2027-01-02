@@ -180,6 +180,9 @@ flutter:
     - family: More
       fonts:
         - asset: assets/more.ttf
+    - family: LegendaryBrush
+      fonts:
+        - asset: assets/Legendary Brush.otf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.
