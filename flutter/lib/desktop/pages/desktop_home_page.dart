@@ -395,8 +395,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   bool get wantKeepAlive => true;
 
   // Exact Imgui_Ui.py dashboard size
-  static const double _kWinW = 560.0;
-  static const double _kWinH = 660.0;
+  static const double _kWinW = 480.0;
+  static const double _kWinH = 540.0;
 
   // RustDesk original state (preserved)
   var systemError = '';
@@ -437,7 +437,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     _LogItem('[*] Waiting for action...', ok: false),
   ];
 
-  // Toast
+  // Toast & Sound
+  bool _toastEnabled = true;
+  bool _soundEnabled = true;
   String? _toastMsg;
   bool _toastError = false;
   Timer? _toastTimer;
@@ -462,13 +464,47 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     });
   }
 
+  Future<void> _playBennitSound() async {
+    if (!_soundEnabled || !Platform.isWindows) return;
+    try {
+      final exeDir = File(Platform.resolvedExecutable).parent.path;
+      final candidates = [
+        '$exeDir\\data\\flutter_assets\\assets\\Bennit.wav',
+        '$exeDir\\assets\\Bennit.wav',
+        '$exeDir\\Bennit.wav',
+      ];
+      String? found;
+      for (final p in candidates) {
+        if (File(p).existsSync()) {
+          found = p;
+          break;
+        }
+      }
+      if (found == null) return;
+      final escaped = found.replaceAll("'", "''");
+      await Process.start(
+        'powershell',
+        [
+          '-NoProfile',
+          '-WindowStyle',
+          'Hidden',
+          '-Command',
+          "(New-Object Media.SoundPlayer '$escaped').PlaySync()"
+        ],
+        mode: ProcessStartMode.detached,
+      );
+    } catch (_) {}
+  }
+
   void _showNitToast(String msg, {bool isError = false}) {
+    _playBennitSound();
+    if (!_toastEnabled) return;
     _toastTimer?.cancel();
     setState(() {
       _toastMsg = msg;
       _toastError = isError;
     });
-    _toastTimer = Timer(const Duration(milliseconds: 2800), () {
+    _toastTimer = Timer(const Duration(milliseconds: 3000), () {
       if (mounted) setState(() => _toastMsg = null);
     });
   }
@@ -538,8 +574,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       duration: const Duration(milliseconds: 3200),
     )..repeat();
 
-    // Lock window to exact Imgui_Ui.py 560 x 660 compact dashboard size
+    // Remove native titlebar (no ≡ — □ ✕) & match compact BENNIT HEX size
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await windowManager.setTitleBarStyle(
+          TitleBarStyle.hidden,
+          windowButtonVisibility: false,
+        );
+      } catch (_) {}
+      try {
+        await windowManager.setAsFrameless();
+      } catch (_) {}
       try {
         await windowManager.setSize(const Size(_kWinW, _kWinH));
         await windowManager.setMinimumSize(const Size(_kWinW, _kWinH));
@@ -1038,15 +1083,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       use: canBeBlocked,
       child: ChangeNotifierProvider.value(
         value: gFFI.serverModel,
-        child: Theme(
-          data: Theme.of(context).copyWith(
-            textTheme: Theme.of(context).textTheme.apply(
-                  fontFamily: 'LegendaryBrush',
-                ),
-          ),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(fontFamily: 'LegendaryBrush'),
-            child: Scaffold(
+        child: Scaffold(
               backgroundColor: const Color(0xFF05060A),
               body: MouseRegion(
                 onHover: (e) => setState(() => _cursorPos = e.localPosition),
@@ -1118,50 +1155,96 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       ),
                     ),
                   ),
-                  if (_toastMsg != null)
-                    Positioned(
-                      right: 16,
-                      bottom: 66,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: _toastError
-                              ? const Color(0xFF2B0B10)
-                              : const Color(0xFF08182E),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: _toastError
-                                ? const Color(0xFFD92638)
-                                : accent,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _toastError
-                                  ? Icons.error_outline_rounded
-                                  : Icons.info_outline_rounded,
-                              size: 16,
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                    right: 12,
+                    bottom: _toastMsg != null ? 44 : -80,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: _toastMsg != null ? 1.0 : 0.0,
+                      child: IgnorePointer(
+                        ignoring: _toastMsg == null,
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 270),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0B0E14),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
                               color: _toastError
-                                  ? const Color(0xFFFF5C66)
+                                  ? const Color(0xFFFF4040)
                                   : accent,
+                              width: 1.4,
                             ),
-                            const SizedBox(width: 7),
-                            Text(
-                              _toastMsg!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
+                            boxShadow: [
+                              BoxShadow(
+                                color: (_toastError
+                                        ? const Color(0xFFFF4040)
+                                        : accent)
+                                    .withOpacity(0.28),
+                                blurRadius: 14,
+                                offset: const Offset(0, 4),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.asset(
+                                    'assets/logo.png',
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => FittedBox(
+                                      fit: BoxFit.contain,
+                                      child: loadLogo(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 9),
+                              Flexible(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'BENNIT HEX',
+                                      style: TextStyle(
+                                        fontFamily: 'LegendaryBrush',
+                                        color: _toastError
+                                            ? const Color(0xFFFF5A5A)
+                                            : accent,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    Text(
+                                      _toastMsg ?? '',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
+                  ),
                   Positioned.fill(
                     child: IgnorePointer(
                       child: CustomPaint(
@@ -1178,8 +1261,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ),
               ),
             ),
-          ),
-        ),
       ),
     );
   }
@@ -1194,7 +1275,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         } catch (_) {}
       },
       child: SizedBox(
-        height: 54,
+        height: 46,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
@@ -1221,7 +1302,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 style: TextStyle(
                   fontFamily: 'LegendaryBrush',
                   color: Colors.white,
-                  fontSize: 22,
+                  fontSize: 19.5,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.8,
                 ),
@@ -1231,7 +1312,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 style: TextStyle(
                   fontFamily: 'LegendaryBrush',
                   color: accent,
-                  fontSize: 22,
+                  fontSize: 19.5,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.8,
                 ),
@@ -1313,14 +1394,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final ready = realId.isNotEmpty;
 
     return _cardBox(
-      height: 106,
-      padding: const EdgeInsets.all(9),
+      height: 92,
+      padding: const EdgeInsets.all(7),
       child: Row(
         children: [
           // Left square logo box
           Container(
-            width: 84,
-            height: 86,
+            width: 74,
+            height: 76,
             decoration: BoxDecoration(
               color: const Color(0xFF080D17),
               borderRadius: BorderRadius.circular(9),
@@ -1826,7 +1907,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         // Big Primary Action Button (exact >>> START OPTIMIZER / INJECT DLL <<< style)
         SizedBox(
           width: double.infinity,
-          height: 44,
+          height: 38,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: accent,
@@ -2250,6 +2331,63 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               ),
             ],
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Taskbar Popup Notifications',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600)),
+            activeColor: accent,
+            value: _toastEnabled,
+            onChanged: (v) => setState(() => _toastEnabled = v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Sound Effect (Bennit.wav)',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600)),
+            activeColor: accent,
+            value: _soundEnabled,
+            onChanged: (v) => setState(() => _soundEnabled = v),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide(color: accent.withOpacity(0.7)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: () => _showNitToast('Connected & Ready!'),
+                  icon: Icon(Icons.notifications_active_rounded,
+                      size: 14, color: accent),
+                  label: const Text('Test Toast',
+                      style: TextStyle(fontSize: 11)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFFF6B6B),
+                    side: const BorderSide(color: Color(0xFFFF4040)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: () =>
+                      _showNitToast('Connection failed!', isError: true),
+                  icon: const Icon(Icons.error_outline_rounded, size: 14),
+                  label: const Text('Test Error',
+                      style: TextStyle(fontSize: 11)),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           _dashActionCard(
             accent: accent,
@@ -2331,8 +2469,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       Icons.format_list_bulleted_rounded,
     ];
     return _cardBox(
-      height: 40,
-      radius: 10,
+      height: 36,
+      radius: 9,
       child: Row(
         children: List.generate(icons.length, (i) {
           final sel = _page == i;
@@ -2365,8 +2503,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   /// ---- Footer Bar (BENNIT HEX REMOTE v1.0 | Made by BENNIT HEX) ----
   Widget _buildFooterBar(Color accent) {
     return _cardBox(
-      height: 30,
-      radius: 8,
+      height: 26,
+      radius: 7,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         children: [
@@ -2389,11 +2527,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           const Text(
             'BENNIT HEX REMOTE v1.0',
             style: TextStyle(
-              fontFamily: 'LegendaryBrush',
               color: Colors.white,
-              fontSize: 11,
+              fontSize: 10.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
+              letterSpacing: 0.3,
             ),
           ),
           const Spacer(),
